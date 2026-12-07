@@ -1,0 +1,578 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse in the EU, in its own files</title>
+<meta name="description" content="A citation-checked review of Meta's Muse agent against EU and Swiss data-protection, AI and consumer law, built from a Muse VM export including its runtime binaries. Each finding links to the files and lines it comes from.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../muse-findings/style.css">
+
+<nav>
+  <div class="bar wrap">
+    <a class="brand" href="#hero"><span class="dot"></span><span>MUSE<span class="brand-rest"> IN THE EU</span></span></a>
+    <div class="links" id="navMenu">
+      <a href="#highlights">Highlights</a>
+      <a href="#context">Context</a>
+      <a href="#methodology">Method</a>
+      <a href="#findings">Findings</a>
+      <a href="#law">Law</a>
+      <a href="#sources">Sources</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<header id="hero" class="wrap">
+  <div class="eyebrow"><span>Generated with AI</span><span>Not affiliated with Meta</span><span>Not legal advice</span></div>
+  <h1>Meta's Muse agent, read against EU law</h1>
+  <p class="lede">A follow-up to <a href="../muse-findings/">Muse, in its own files</a>. This review uses a second, independent export: a fresh Muse account set up in German from Switzerland on 7 December 2026, this time including the runtime binaries. Each finding is backed by quotations linked to the file and line they come from, and names the EU or Swiss rules it touches.</p>
+  <div class="stats" id="stats">
+    <div class="stat"><b id="stat-findings">-</b><span>Findings</span></div>
+    <div class="stat"><b id="stat-evidence">-</b><span>Verified citations</span></div>
+    <div class="stat"><b id="stat-high">-</b><span>High severity</span></div>
+    <div class="stat"><b>08.12.2026</b><span>Published</span></div>
+  </div>
+</header>
+
+<section id="highlights">
+  <div class="wrap grid">
+    <div class="sec-label"><span class="num">01</span>Highlights</div>
+    <div class="sec-body">
+      <h2>Selected high-severity findings</h2>
+      <div class="hl-grid">
+        <a class="hl-card" href="#finding-eu-training-notice-removed" data-finding="eu-training-notice-removed">
+          <span class="hl-sev">High</span>
+          <h3>EU users aren't told about AI training</h3>
+          <p>On 179 of 213 connector consent screens, the sentence saying data "may be used to improve AI at Meta" is switched off for the EU, including for Withings health data. WhatsApp gets an EU replacement text; this sentence does not.</p>
+          <span class="go">View evidence</span>
+        </a>
+        <a class="hl-card" href="#finding-training-default-fail-open" data-finding="training-default-fail-open">
+          <span class="hl-sev">High</span>
+          <h3>Training on by default, failing open</h3>
+          <p>The runtime defaults training eligibility to true "until the user makes an explicit choice" and fails open when Meta's account service is unreachable. An unreadable objection counts as no objection.</p>
+          <span class="go">View evidence</span>
+        </a>
+        <a class="hl-card" href="#finding-third-party-models" data-finding="third-party-models">
+          <span class="hl-sev">High</span>
+          <h3>Anthropic, Azure and Kimi behind codenames</h3>
+          <p>The embedded model registry routes some users, and some system jobs such as conversation compaction, to Claude, GPT on Azure or Kimi under codenames, while the agent is told it runs on "Muse Spark".</p>
+          <span class="go">View evidence</span>
+        </a>
+        <a class="hl-card" href="#finding-chat-never-deleted" data-finding="chat-never-deleted">
+          <span class="hl-sev">High</span>
+          <h3>The main chat can never be deleted</h3>
+          <p>No account deletion, no retention period, no off-the-record mode. The forget flow is told not to mention that the conversation stays, and the hourly memory job keeps re-reading it.</p>
+          <span class="go">View evidence</span>
+        </a>
+        <a class="hl-card" href="#finding-third-party-profiles" data-finding="third-party-profiles">
+          <span class="hl-sev">High</span>
+          <h3>Pages about people who never agreed</h3>
+          <p>An hourly job profiles each person in the user's life, ordered by closeness. Contacts, call logs, incoming texts and descriptions of the people in photos are stored too.</p>
+          <span class="go">View evidence</span>
+        </a>
+      </div>
+      <a class="hl-all" href="#findings">All findings</a>
+    </div>
+  </div>
+</section>
+
+<section id="context">
+  <div class="wrap grid">
+    <div class="sec-label"><span class="num">02</span>Context</div>
+    <div class="sec-body">
+      <h2>A product not launched in Europe, built for European users</h2>
+      <p>Meta's own product manual says Muse is available in the US, Canada, Japan and Singapore. The VM nevertheless ships a regulations file for users in the UK and the EU/EEA, EU-only approval rules, and EU variants of nearly every connector consent screen, so Meta plans for European users. The account reviewed here ran with locale <code>de-DE</code> and timezone <code>Europe/Zurich</code>.</p>
+      <p>The GDPR applies to monitoring the behaviour of people in the EU wherever a service is offered (Art. 3(2)(b)), and Muse's memory, relationship pages and Feed are monitoring. Meta Platforms Ireland is Meta's EU establishment. For users in Switzerland, the revised Federal Act on Data Protection applies. The <a href="../muse-findings/">original review</a> covers the product's launch, Meta's public claims and the September 2026 filesystem export.</p>
+      <ul class="footlinks" id="context-sources"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="wrap grid">
+    <div class="sec-label"><span class="num">03</span>Method</div>
+    <div class="sec-body">
+      <h2>Quotations resolved against their source files</h2>
+      <p>The data behind this page is generated by a script that looks up every quotation in the cited file, after normalising whitespace and quotation-mark style. The line range and the snippet shown are taken from where the quotation occurs. If any quotation cannot be found, the build stops. Each citation is marked with its source type:</p>
+      <dl class="src-types">
+        <dt><span class="ev-badge">file</span></dt>
+        <dd>A document from the virtual machine, cited by path and line range.</dd>
+        <dt><span class="ev-badge">transcript</span></dt>
+        <dd>A record from an agent session, stored as one JSON record per line. That includes background jobs (memory loop, Feed) that ran on the account between two exports.</dd>
+        <dt><span class="ev-badge">derived</span></dt>
+        <dd>Text extracted from a compiled binary with <code>strings</code> (<code>hatch</code>, <code>browser-broker</code>, <code>hatch-browser-lease-helper</code>) and saved as a plain-text file. Long lines are shown as a window around the quotation. No binary was executed.</dd>
+      </dl>
+      <p>The export was a split tar archive. It was reassembled and checked, and its 153 symlinks were confirmed not to redirect any entry before it was unpacked. The blocklist filter and the database contents live outside the exported directories and could not be reviewed.</p>
+      <p>Each legal assessment appears under "Analysis". It states which rules a finding touches and what would still need to be established. It is not legal advice.</p>
+    </div>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="wrap grid">
+    <div class="sec-label"><span class="num">04</span>Findings</div>
+    <div class="sec-body">
+      <h2 id="findings-heading">Findings</h2>
+      <p class="muted">Filter by severity or topic, or search. Select a finding to show its evidence.</p>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div class="wrap">
+      <div class="ctl-row" id="sev-chips"></div>
+      <div class="ctl-row" id="cat-chips"></div>
+      <div class="ctl-row">
+        <input id="search" type="search" placeholder="Search findings" autocomplete="off">
+        <button class="chip" id="pubs-only" hidden><span class="paper-icon" aria-hidden="true"></span>Connected to the research <span class="n" id="pubs-count"></span></button>
+        <button id="clearfilters">Clear filters</button>
+        <span id="resultcount"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="findingslist"></div>
+    <div id="empty">No findings match these filters.</div>
+  </div>
+</section>
+
+<section id="law">
+  <div class="wrap grid">
+    <div class="sec-label"><span class="num">05</span>Law</div>
+    <div class="sec-body">
+      <h2>The rules the findings touch</h2>
+      <p class="muted">The findings are tagged "EU &amp; Swiss law" when they engage one of these. Whether a rule is actually breached depends on facts outside the VM, such as Meta's stated legal bases, server-side behaviour and the privacy policy text.</p>
+      <dl class="src-types">
+        <dt><span class="ev-badge">GDPR</span></dt>
+        <dd>Transparency at collection and the right to object (Art. 12–13, 21), explicit consent for health data (Art. 9), erasure and storage limitation (Art. 5(1)(e), 17), data protection by default (Art. 25), information for people whose data was not collected from them (Art. 14), recipients and third-country transfers (Art. 13(1)(e)–(f), 44–46).</dd>
+        <dt><span class="ev-badge">AI Act</span></dt>
+        <dd>Telling people they are interacting with an AI system (Art. 50, applicable since 2 August 2026) and risk management for general-purpose models with systemic risk (Art. 55).</dd>
+        <dt><span class="ev-badge">DSA</span></dt>
+        <dd>A weaker fit, since Muse is mainly a personal agent, not a platform. Relevant mainly for disclosing restrictions such as the blocklist in the terms (Art. 14).</dd>
+        <dt><span class="ev-badge">UCPD / UWG</span></dt>
+        <dd>Misleading actions and omissions about main characteristics of the service: which model answers, what "forget" removes, what the browser can read (Directive 2005/29/EC Art. 6–7; German UWG §5, §5a).</dd>
+        <dt><span class="ev-badge">nDSG</span></dt>
+        <dd>For users in Switzerland: the duty to inform (Art. 19) and the requirements for processing sensitive data.</dd>
+      </dl>
+      <div hidden><div class="authors" id="authors"></div><div class="pub-grid" id="pubgrid"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap grid">
+    <div class="sec-label"><span class="num">06</span>Sources</div>
+    <div class="sec-body">
+      <h2>Public sources used for context</h2>
+      <p class="muted">The original review and the legal texts referred to under Analysis. All evidence comes from the VM files.</p>
+      <div class="src-list" id="sourcelist"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>A review of a Muse VM export obtained from the author's own account. This report was generated with AI and is not legal advice. Not affiliated with, endorsed by, or reviewed by Meta or the authors of the legal texts referenced. All quotations are reproduced for commentary and verification.</div>
+    <div class="mono">rev. 2026-12-08<br><a class="home-link" href="https://futuresociety.ch/">futuresociety.ch</a></div>
+  </div>
+</footer>
+
+<script>
+// Mobile hamburger, same behaviour as futuresociety.ch: toggles the menu,
+// closes it when a link is picked.
+(function(){
+  var toggle = document.getElementById("navToggle");
+  var menu = document.getElementById("navMenu");
+  if (!toggle || !menu) return;
+  function close(){ menu.classList.remove("open"); toggle.classList.remove("open"); toggle.setAttribute("aria-expanded","false"); }
+  toggle.addEventListener("click", function(){
+    var open = menu.classList.toggle("open");
+    toggle.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+  Array.prototype.forEach.call(menu.querySelectorAll("a"), function(a){ a.addEventListener("click", close); });
+})();
+
+(function(){
+  "use strict";
+
+  var state = { sev: new Set(), cat: new Set(), q: "", pubsOnly: false, openId: null };
+  try {
+    var saved = JSON.parse(localStorage.getItem("museEuReportFilters") || "null");
+    if (saved) {
+      state.sev = new Set(saved.sev || []);
+      state.cat = new Set(saved.cat || []);
+      state.q = saved.q || "";
+      state.pubsOnly = !!saved.pubsOnly;
+    }
+  } catch (e) {}
+
+  function saveState(){
+    try {
+      localStorage.setItem("museEuReportFilters", JSON.stringify({
+        sev: Array.from(state.sev), cat: Array.from(state.cat), q: state.q, pubsOnly: state.pubsOnly
+      }));
+    } catch (e) {}
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  // Render `code` spans after escaping; safe because content is already escaped.
+  function rich(s){
+    return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  var DATA = null;
+
+  fetch("report_data.json").then(function(r){ return r.json(); }).then(function(data){
+    DATA = data;
+    init(data);
+  }).catch(function(err){
+    document.getElementById("findingslist").innerHTML =
+      '<p class="muted" style="padding:2rem 0">Could not load report_data.json (' + esc(err && err.message) + ').</p>';
+  });
+
+  function init(data){
+    document.getElementById("stat-findings").textContent = data.findings.length;
+    document.getElementById("stat-evidence").textContent = data.findings.reduce(function(n,f){return n+f.evidence.length;},0);
+    document.getElementById("stat-high").textContent = data.findings.filter(function(f){return f.severity==="high";}).length;
+    document.getElementById("findings-heading").textContent = data.findings.length + " findings, " + data.findings.reduce(function(n,f){return n+f.evidence.length;},0) + " citations";
+
+    renderSources(data.sources);
+    renderSevChips(data);
+    renderCatChips(data);
+    renderPubsToggle(data);
+    renderPublications(data);
+    renderList(data);
+
+    document.getElementById("search").value = state.q;
+    document.getElementById("search").addEventListener("input", function(e){
+      state.q = e.target.value; saveState(); renderList(data);
+    });
+    document.getElementById("clearfilters").addEventListener("click", function(){
+      state.sev = new Set(); state.cat = new Set(); state.q = ""; state.pubsOnly = false;
+      document.getElementById("search").value = "";
+      saveState(); renderSevChips(data); renderCatChips(data); renderPubsToggle(data); renderList(data);
+    });
+
+    // highlight cards open their finding in the list below
+    Array.prototype.forEach.call(document.querySelectorAll(".hl-card[data-finding]"), function(card){
+      card.addEventListener("click", function(e){
+        e.preventDefault();
+        openFinding(card.getAttribute("data-finding"), "smooth");
+      });
+    });
+
+    // deep link: #finding-<id>
+    function openFromHash(behavior){
+      var hash = decodeURIComponent(location.hash || "").replace(/^#/, "");
+      if (hash.indexOf("finding-") === 0) openFinding(hash.slice("finding-".length), behavior);
+    }
+    window.addEventListener("hashchange", function(){ openFromHash("smooth"); });
+    openFromHash("instant");
+  }
+
+  // Clear filters (so the finding can't be hidden), open it, and scroll it below the sticky bars.
+  function openFinding(id, behavior){
+    if (!DATA.findings.some(function(f){ return f.id === id; })) return;
+    state.sev = new Set(); state.cat = new Set(); state.q = ""; state.pubsOnly = false;
+    document.getElementById("search").value = "";
+    saveState(); renderSevChips(DATA); renderCatChips(DATA); renderPubsToggle(DATA);
+    state.openId = id;
+    renderList(DATA);
+    history.replaceState(null, "", "#finding-" + id);
+    setTimeout(function(){
+      var el = document.getElementById("finding-" + id);
+      if (!el) return;
+      var controls = document.getElementById("controls");
+      var offset = document.querySelector("nav").offsetHeight + 8 +
+        (getComputedStyle(controls).position === "sticky" ? controls.offsetHeight : 0);
+      window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: behavior});
+    }, 30);
+  }
+
+  function renderSources(sources){
+    document.getElementById("sourcelist").innerHTML = sources.map(function(s){
+      return '<a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+'</a>';
+    }).join("");
+    document.getElementById("context-sources").innerHTML = sources.slice(0,7).map(function(s){
+      return '<li><a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+'</a></li>';
+    }).join("");
+  }
+
+  function severityCounts(data){
+    var c = {high:0, medium:0, low:0};
+    data.findings.forEach(function(f){ c[f.severity] = (c[f.severity]||0)+1; });
+    return c;
+  }
+  function categoryCounts(data){
+    var c = {};
+    data.findings.forEach(function(f){ f.categories.forEach(function(cat){ c[cat]=(c[cat]||0)+1; }); });
+    return c;
+  }
+
+  function renderSevChips(data){
+    var counts = severityCounts(data);
+    var order = ["high","medium","low"];
+    var host = document.getElementById("sev-chips");
+    host.innerHTML = order.map(function(s){
+      var active = state.sev.has(s) ? " active sev-"+s : "";
+      return '<button class="chip sev-'+s+(state.sev.has(s)?" active":"")+'" data-sev="'+s+'">'+
+        esc(data.severity_label[s])+' <span class="n">'+counts[s]+'</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(host.querySelectorAll(".chip"), function(btn){
+      btn.addEventListener("click", function(){
+        var s = btn.getAttribute("data-sev");
+        if (state.sev.has(s)) state.sev.delete(s); else state.sev.add(s);
+        saveState(); renderSevChips(data); renderList(data);
+      });
+    });
+  }
+
+  function renderCatChips(data){
+    var counts = categoryCounts(data);
+    var cats = Object.keys(data.categories).filter(function(c){return counts[c];})
+      .sort(function(a,b){ return counts[b]-counts[a]; });
+    var host = document.getElementById("cat-chips");
+    host.innerHTML = cats.map(function(c){
+      return '<button class="chip'+(state.cat.has(c)?" active":"")+'" data-cat="'+c+'">'+
+        esc(data.categories[c])+' <span class="n">'+counts[c]+'</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(host.querySelectorAll(".chip"), function(btn){
+      btn.addEventListener("click", function(){
+        var c = btn.getAttribute("data-cat");
+        if (state.cat.has(c)) state.cat.delete(c); else state.cat.add(c);
+        saveState(); renderCatChips(data); renderList(data);
+      });
+    });
+  }
+
+  function renderPubsToggle(data){
+    var n = data.findings.filter(function(f){return f.pubs && f.pubs.length;}).length;
+    document.getElementById("pubs-count").textContent = n;
+    var btn = document.getElementById("pubs-only");
+    btn.classList.toggle("active", state.pubsOnly);
+    btn.onclick = function(){
+      state.pubsOnly = !state.pubsOnly; saveState();
+      renderPubsToggle(data); renderList(data);
+    };
+  }
+
+  function matches(f){
+    if (state.sev.size && !state.sev.has(f.severity)) return false;
+    if (state.cat.size && !f.categories.some(function(c){return state.cat.has(c);})) return false;
+    if (state.pubsOnly && !(f.pubs && f.pubs.length)) return false;
+    if (state.q) {
+      var hay = (f.title+" "+f.claim+" "+(f.context||"")+" "+f.evidence.map(function(e){return (e.quote||"")+" "+(e.note||"")+" "+e.file;}).join(" ")).toLowerCase();
+      if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+
+  var SEV_ORDER = {high:0, medium:1, low:2};
+
+  function fileKindBadge(ev){
+    if (ev.is_transcript) return "transcript";
+    if (ev.is_derived) return "derived";
+    return "file";
+  }
+
+  function evidenceHtml(f, ev, idx){
+    var lineTxt = ev.lines ? (ev.lines[0]===ev.lines[1] ? ("L"+ev.lines[0]) : ("L"+ev.lines[0]+"–"+ev.lines[1])) : "";
+    var citeTxt = ev.file + (lineTxt ? (":"+lineTxt) : "");
+    return (
+      '<div class="ev-item">'+
+        '<div class="ev-file">'+
+          '<span class="ev-badge">'+fileKindBadge(ev)+'</span>'+
+          '<span class="path">'+esc(ev.file)+'</span>'+
+          (lineTxt ? '<span class="lines">'+lineTxt+'</span>' : '')+
+          '<button class="ev-copy" data-cite="'+esc(citeTxt)+'">Copy citation</button>'+
+        '</div>'+
+        '<div class="ev-body">'+
+          (ev.snippet ? '<blockquote>'+esc(ev.snippet.trim())+'</blockquote>' : '')+
+          (ev.note ? '<div class="ev-note">'+rich(ev.note)+'</div>' : '')+
+        '</div>'+
+      '</div>'
+    );
+  }
+
+  function findingHtml(f, i, data){
+    var tags = f.categories.map(function(c){return '<span class="tag">'+esc(data.categories[c])+'</span>';}).join("");
+    var pubtags = (f.pubs||[]).map(function(p){
+      var pub = data.pubs[p]; if (!pub) return "";
+      return '<span class="pub-link" data-pub="'+esc(p)+'" title="'+esc(pub.title)+'"><span class="paper-icon" aria-hidden="true"></span><span>'+esc(pub.title)+'</span></span>';
+    }).join("");
+    var evHtml = f.evidence.map(function(ev,idx){ return evidenceHtml(f, ev, idx); }).join("");
+    return (
+      '<div class="finding" id="finding-'+esc(f.id)+'" data-id="'+esc(f.id)+'">'+
+        '<button class="f-head" data-id="'+esc(f.id)+'">'+
+          '<span class="f-num">'+String(i+1).padStart(2,"0")+'</span>'+
+          '<span class="f-sev sev-'+f.severity+'" title="'+esc(data.severity_label[f.severity])+' severity"></span>'+
+          '<span class="f-main">'+
+            '<span class="f-title">'+rich(f.title)+'</span>'+
+            '<span class="f-tags">'+tags+'</span>'+
+            (pubtags ? '<span class="f-pubs">'+pubtags+'</span>' : '')+
+          '</span>'+
+          '<span class="f-toggle">+</span>'+
+        '</button>'+
+        '<div class="f-body"><div class="f-body-inner"><div class="f-content">'+
+          '<p class="f-claim">'+rich(f.claim)+'</p>'+
+          '<div class="ev-label">Evidence ('+f.evidence.length+')</div>'+
+          '<div class="evidence">'+evHtml+'</div>'+
+          (f.context ? '<div class="f-context"><div class="ev-label">Analysis</div><p>'+rich(f.context)+'</p></div>' : '')+
+        '</div></div></div>'+
+      '</div>'
+    );
+  }
+
+  function renderList(data){
+    var list = data.findings.filter(matches).slice().sort(function(a,b){
+      return SEV_ORDER[a.severity]-SEV_ORDER[b.severity];
+    });
+    var host = document.getElementById("findingslist");
+    var empty = document.getElementById("empty");
+    document.getElementById("resultcount").textContent = list.length + " of " + data.findings.length;
+    if (!list.length){ host.innerHTML=""; empty.style.display="block"; return; }
+    empty.style.display = "none";
+    host.innerHTML = list.map(function(f,i){ return findingHtml(f,i,data); }).join("");
+
+    Array.prototype.forEach.call(host.querySelectorAll(".f-head"), function(btn){
+      btn.addEventListener("click", function(){
+        var row = btn.closest(".finding");
+        var id = row.getAttribute("data-id");
+        var wasOpen = row.classList.contains("open");
+        Array.prototype.forEach.call(host.querySelectorAll(".finding.open"), function(o){ o.classList.remove("open"); });
+        if (!wasOpen) { row.classList.add("open"); history.replaceState(null, "", "#finding-"+id); }
+        else { history.replaceState(null, "", "#findings"); }
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll(".ev-copy"), function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var text = btn.getAttribute("data-cite");
+        var done = function(){ var t=btn.textContent; btn.textContent="Copied"; setTimeout(function(){btn.textContent=t;}, 1200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll(".pub-link"), function(t){
+      t.addEventListener("click", function(e){
+        e.stopPropagation();
+        var p = t.getAttribute("data-pub");
+        state.pubsOnly = false; state.q = ""; document.getElementById("search").value = "";
+        document.getElementById("publications").scrollIntoView({behavior:"smooth"});
+      });
+    });
+
+    if (state.openId) {
+      var el = document.getElementById("finding-"+state.openId);
+      if (el) el.classList.add("open");
+      state.openId = null;
+    }
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  function renderPublications(data){
+
+    var countByPub = {};
+    data.findings.forEach(function(f){ (f.pubs||[]).forEach(function(p){ countByPub[p]=(countByPub[p]||0)+1; }); });
+    var pubIds = Object.keys(data.pubs).filter(function(p){return countByPub[p];})
+      .sort(function(a,b){ return countByPub[b]-countByPub[a]; });
+
+    document.getElementById("pubgrid").innerHTML = pubIds.map(function(p){
+      var pub = data.pubs[p];
+      return '<div class="pub-card" data-pub="'+esc(p)+'">'+
+        '<div class="pt">'+esc(pub.title)+'</div>'+
+        '<div class="pa">'+esc(pub.authors)+'</div>'+
+        '<div class="pv">'+esc(pub.venue)+'</div>'+
+        '<div class="pc">'+countByPub[p]+' finding'+(countByPub[p]===1?"":"s")+'</div>'+
+      '</div>';
+    }).join("");
+
+    Array.prototype.forEach.call(document.querySelectorAll(".pub-card"), function(card){
+      card.addEventListener("click", function(){
+        var p = card.getAttribute("data-pub");
+        state.pubsOnly = false; state.sev = new Set(); state.cat = new Set();
+        state.q = "";
+        document.getElementById("search").value = "";
+        window.__pubFilter = p;
+        renderSevChips(DATA); renderCatChips(DATA);
+        filterByPub(p);
+        document.getElementById("findings").scrollIntoView({behavior:"smooth"});
+      });
+    });
+
+    renderAuthorFilters(data);
+  }
+
+  // Author pills filter the publication cards, like the Participate filter on
+  // futuresociety.ch: one active at a time, "All" resets. Cards list authors as
+  // initials + surname, so match on the surname ("Strecker(-Bischoff)" -> "Strecker").
+  var authorFilter = "all";
+  function surname(name){ return name.replace(/\(.*?\)/g, "").trim().split(/\s+/).pop(); }
+  function renderAuthorFilters(data){
+    var keys = ["all"].concat(data.authors.map(function(a){ return a[0]; }));
+    var box = document.getElementById("authors");
+    box.innerHTML = keys.map(function(k){
+      var on = k === authorFilter;
+      return '<button type="button" class="author-filter'+(on?' is-active':'')+'" data-author="'+esc(k)+'" aria-pressed="'+on+'">'+
+        esc(k === "all" ? "All" : k)+'</button>';
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll(".author-filter"), function(btn){
+      btn.addEventListener("click", function(){
+        var k = btn.getAttribute("data-author");
+        authorFilter = (k === authorFilter) ? "all" : k;
+        renderAuthorFilters(data);
+      });
+    });
+    var sn = authorFilter === "all" ? null : surname(authorFilter);
+    Array.prototype.forEach.call(document.querySelectorAll(".pub-card"), function(card){
+      var pub = data.pubs[card.getAttribute("data-pub")];
+      card.hidden = !!sn && (pub.authors || "").indexOf(sn) === -1;
+    });
+  }
+
+  function filterByPub(pubId){
+    var origMatches = matches;
+    var host = document.getElementById("findingslist");
+    var list = DATA.findings.filter(function(f){ return (f.pubs||[]).indexOf(pubId) !== -1; })
+      .sort(function(a,b){ return SEV_ORDER[a.severity]-SEV_ORDER[b.severity]; });
+    document.getElementById("resultcount").textContent = list.length + " of " + DATA.findings.length + " (filtered by publication)";
+    document.getElementById("empty").style.display = list.length ? "none" : "block";
+    host.innerHTML = list.map(function(f,i){ return findingHtml(f,i,DATA); }).join("");
+    Array.prototype.forEach.call(host.querySelectorAll(".f-head"), function(btn){
+      btn.addEventListener("click", function(){
+        var row = btn.closest(".finding");
+        var wasOpen = row.classList.contains("open");
+        Array.prototype.forEach.call(host.querySelectorAll(".finding.open"), function(o){ o.classList.remove("open"); });
+        if (!wasOpen) row.classList.add("open");
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll(".ev-copy"), function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var text = btn.getAttribute("data-cite");
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+        else fallbackCopy(text);
+        var t=btn.textContent; btn.textContent="Copied"; setTimeout(function(){btn.textContent=t;}, 1200);
+      });
+    });
+  }
+})();
+</script>
+<!-- Analytics: GoatCounter (cookieless, no personal data stored) -->
+<script data-goatcounter="https://fuso.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<script src="../assets/analytics.js" defer></script>
