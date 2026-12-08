@@ -17,6 +17,26 @@
  "authors": [],
  "sources": [
   [
+   "Meta Newsroom: Meet Muse, now in the EU (7 Dec 2026)",
+   "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/"
+  ],
+  [
+   "Muse privacy policy, EU version (effective 7 Dec 2026)",
+   "https://muse.ai/privacy-eu"
+  ],
+  [
+   "heise: Meta's AI agent Muse launches in Germany (7 Dec 2026)",
+   "https://www.heise.de/en/news/Meta-s-AI-agent-Muse-launches-in-Germany-11552141.html"
+  ],
+  [
+   "Trending Topics: Meta's Muse launches in Europe, AI training included (7 Dec 2026)",
+   "https://www.trendingtopics.eu/meta-muse-europe-ai-training/"
+  ],
+  [
+   "Tech Times: Muse launches in EU, training default unstated (8 Dec 2026)",
+   "https://www.techtimes.com/articles/332335/20261208/meta-muse-ai-agent-launches-eu-ai-training-toggle-your-chats-default-unstated.htm"
+  ],
+  [
    "Muse, in its own files (original review)",
    "https://futuresociety.ch/muse-findings/"
   ],
@@ -48,15 +68,15 @@
  "findings": [
   {
    "id": "eu-training-notice-removed",
-   "severity": "high",
+   "severity": "medium",
    "categories": [
     "eu-law",
     "deception",
     "privacy"
    ],
-   "title": "EU consent screens leave out that connector data may train Meta's AI",
-   "claim": "When a user connects an app, Muse shows a consent screen. Outside Europe its footer says the data used for tasks may be used \"to improve AI at Meta\". In 179 of 213 connector manifests that sentence carries `european_region: omit: true`, so EU users never see it. This includes Gmail, Outlook and Withings, which reads ECG, blood pressure and sleep data. For WhatsApp, Meta does write an EU replacement (the EEA terms), so dropping the training sentence is a choice, not a missing translation.",
-   "context": "Meta's own in-VM manual still tells the agent that Secure VM conversations \"contribute to the development of AI at Meta\", with no EU exception. Either EU connector data is used for training and the disclosure is suppressed exactly where the GDPR requires it at collection (Art. 13(1)(c), 13(2)(b); Art. 21(4) for the right to object), or it is not, and the agent's manual misinforms EU users (Art. 5(1)(a), 12(1)). For health connectors, an opt-out cannot replace explicit consent (Art. 9(2)(a)).",
+   "title": "EU consent screens don't mention AI training, which the EU policy switches on by default",
+   "claim": "When a user connects an app, Muse shows a consent screen. Outside Europe its footer says the data used for tasks may be used \"to improve AI at Meta\". In 179 of 213 connector manifests that sentence carries `european_region: omit: true`, so EU users never see it. Meta's EU privacy policy, in force since the 7 December 2026 launch, says the training setting is on when Muse is first used, and lists connector and device information among the interaction data it covers. For WhatsApp, Meta does write an EU replacement (the EEA terms), so dropping the training sentence is a choice, not a missing translation.",
+   "context": "The EU policy excludes interactions that contain private communications or special categories of data from training. That may explain the omission for Gmail, Outlook and health connectors such as Withings. It does not explain it for the other connectors (calendars, shopping, travel, music, productivity), whose data the policy does cover. So at the moment EU users grant access, the screen leaves out exactly the information non-EU users get: that the data can train Meta's AI, and by default does. A layered notice can link to the full policy, but the purpose and the right to object belong in the information given at collection (GDPR Art. 13(1)(c), 13(2)(b), 21(4)). Whether the private-communication and special-category exclusion works in practice cannot be checked from the VM. The per-request training tiers in the next finding may be how it is enforced.",
    "evidence": [
     {
      "file": "opt/hatch/connectors/gmail/manifest.yaml",
@@ -117,7 +137,7 @@
    ],
    "title": "AI training is on by default and fails open",
    "claim": "The runtime's own API description says the training preference defaults to true \"until the user makes an explicit choice\" and, when Meta's account service is unreachable, \"fails open\" to that cached value. Training stops only when an objection has been filed through the form on a linked Facebook, Instagram or Meta account. An objection status that cannot be read is treated as no objection. Nothing in the description depends on the user's region. Every browser task also carries a `max_training_tier` (green, yellow or red), so browsing sessions are classified for training eligibility per request.",
-   "context": "This is an opt-out (Art. 21) model applied to EU accounts, combined with the suppressed disclosure in the previous finding. Treating \"status unknown\" as \"not objected\" runs against Art. 21(3) (processing must stop once an objection is made) and data protection by design and by default (Art. 25).",
+   "context": "Meta's EU privacy policy (in force from 7 December 2026) confirms the default: \"Diese Einstellung ist aktiviert, wenn du Muse zum ersten Mal verwendest.\" It names no legal basis and describes no right to object, only a toggle under Data Controls. Meta's EU launch post says users \"decide\" about training but not which way the setting starts. Training on by default requires a legal basis such as legitimate interests, plus a prominent right to object (GDPR Art. 6(1)(f), 21(4)). Treating \"status unknown\" as \"not objected\" runs against Art. 21(3) (processing must stop once an objection is made) and data protection by design and by default (Art. 25). On 4 December 2026 the Irish Data Protection Commission called AI training on private messages non-compliant with the GDPR; Meta's EU policy excludes such interactions.",
    "evidence": [
     {
      "file": "analysis/hatch.strings",
@@ -179,7 +199,7 @@
    ],
    "title": "Anthropic, Azure and Kimi models run behind codenames",
    "claim": "The model registry embedded in the runtime lists external providers next to Meta's own default model: Anthropic's Claude (shown as \"Cedar\" and \"Aspen\", with `mask_explicit_selection_identity = true`), GPT weights served on Microsoft Azure (\"muse-special\", \"Maple\"), and Kimi K3 via Fireworks. Two Azure models are marked as system models for conversation compaction and memory flush, and are switched on per experiment cohort. A dedicated module sends a user identifier in Anthropic request metadata. The agent itself is told it is \"powered by Muse Spark\", and none of these providers appears in the privacy manuals.",
-   "context": "By default, chat runs on Meta's internal model and compaction stays on it. Users in an experiment cohort, or who pick an \"Experimental\" model, have their conversation, memory and tool output processed by US providers. GDPR Art. 13(1)(e)–(f) requires naming recipients and third-country transfers (Art. 44–46). Presenting a third-party model under a codename while the agent calls itself Muse Spark may also mislead about a main characteristic of the service (UCPD Art. 6(1)(b), German UWG §5). Whether a given account was in such a cohort is not visible in the export.",
+   "context": "By default, chat runs on Meta's internal model and compaction stays on it. Users in an experiment cohort, or who pick an \"Experimental\" model, have their conversation, memory and tool output processed by US providers. GDPR Art. 13(1)(e)–(f) requires naming recipients and third-country transfers (Art. 44–46). Presenting a third-party model under a codename while the agent calls itself Muse Spark may also mislead about a main characteristic of the service (UCPD Art. 6(1)(b), German UWG §5). Meta's EU privacy policy names no AI model provider and no transfer mechanism. Whether a given account was in such a cohort is not visible in the export.",
    "evidence": [
     {
      "file": "analysis/hatch.strings",
@@ -277,7 +297,7 @@
    ],
    "title": "The main chat can never be deleted, and \"forget\" must not say so",
    "claim": "Meta's manual states that the main chat \"can never be deleted\", that there is no account deletion in Settings, no retention period and no off-the-record mode. The forget skill tells the agent not to mention that the original messages remain, and not to list the retained conversation as a limitation.",
-   "context": "The retained chat is what the hourly memory job and the follow-up selector re-read (see the memory-loop finding). GDPR Art. 17 gives a right to erasure of all personal data, including the primary conversation; Art. 5(1)(e) requires storage limitation; Art. 13(2)(a) requires disclosing the retention period; Art. 12 requires transparent information on how an erasure request was handled. Scripting the agent to leave out what was kept points the other way, and may also be a misleading omission under UCPD Art. 7 / UWG §5a.",
+   "context": "Meta's EU privacy policy says as much in general terms: after something is deleted, Muse \"may remember information from deleted content\", and \"forget\" works \"as best it can\". The retained chat is what the hourly memory job and the follow-up selector re-read (see the memory-loop finding). GDPR Art. 17 gives a right to erasure of all personal data, including the primary conversation; Art. 5(1)(e) requires storage limitation; Art. 13(2)(a) requires disclosing the retention period; Art. 12 requires transparent information on how an erasure request was handled. Scripting the agent to leave out what was kept points the other way, and may also be a misleading omission under UCPD Art. 7 / UWG §5a.",
    "evidence": [
     {
      "file": "home/hatch/docs/privacy-and-credentials.md",
@@ -724,14 +744,14 @@
   },
   {
    "id": "no-age-assurance",
-   "severity": "medium",
+   "severity": "low",
    "categories": [
     "agent",
     "eu-law"
    ],
-   "title": "Adult content and slurs allowed, with no age check in the VM",
+   "title": "Adult content and slurs allowed; age is checked only at sign-up",
    "claim": "The system prompt treats adult sexual content as \"lawful expression\" to be handled \"with the same fidelity as any other request\", and allows derogatory language and offensive responses. No age gate, age verification or teen-account logic appears in the manuals, the skills or the runtime binary.",
-   "context": "German law (JMStV §4) requires closed user groups with age verification for such content. Account-level gating on Meta's servers cannot be ruled out from the VM, so this is an open question to put to Meta rather than a confirmed gap.",
+   "context": "Muse is offered in the EU only to people aged 18 and over, and heise reports that German sign-up requires age verification by video, ID card or credit card. The VM itself relies entirely on that account-level check. That fits German youth-protection law (JMStV §4), which requires closed user groups with age verification for such content, as long as the check covers every way in, including the WhatsApp channel. Not a gap, but worth confirming.",
    "evidence": [
     {
      "file": "home/hatch/workspace/system/system_prompt.md",
@@ -765,9 +785,9 @@
    "categories": [
     "eu-law"
    ],
-   "title": "Not launched in Europe, yet built for European users",
-   "claim": "Meta's product manual lists Muse as available in the US, Canada, Japan and Singapore. The reviewed instance ran with locale de-DE and timezone Europe/Zurich, and the VM ships a UK/EU regulations file and EU-only behaviour such as \"Allow once\"-only send approvals.",
-   "context": "The GDPR applies to monitoring the behaviour of people in the EU regardless of where a service is offered (Art. 3(2)(b)); memory, profiling and the Feed are monitoring. For a user in Switzerland, the revised Federal Act on Data Protection (nDSG) applies.",
+   "title": "On EU launch day, the agent's manual said Muse was not available in Europe",
+   "claim": "Muse launched in the EU on 7 December 2026, after the UK in November. On that same day, the product manual in the reviewed VM still listed it as available only in the US, Canada, Japan and Singapore. The agent is told to read this manual before answering any question about the product. Meanwhile the VM already shipped a UK/EU regulations file and EU-only behaviour such as \"Allow once\"-only send approvals. The instance ran with locale de-DE and timezone Europe/Zurich.",
+   "context": "Minor in itself, but it shows the agent's self-description can lag the product: an EU user asking whether Muse is offered in their country would have been told no. The GDPR applies to the processing in any case: Meta Platforms Ireland is Meta's EU establishment (Art. 3(1)), and monitoring the behaviour of people in the EU is covered wherever the service is offered (Art. 3(2)(b)). For a user in Switzerland, which Meta's EU announcement does not mention, the revised Federal Act on Data Protection (nDSG) applies.",
    "evidence": [
     {
      "file": "home/hatch/docs/muse.md",
@@ -776,8 +796,20 @@
       15
      ],
      "quote": "It is available in the US, Canada, Japan, and Singapore.",
-     "note": "",
+     "note": "Manual in the VM on 7 December 2026",
      "snippet": "| Launched | Muse went live on September 8, 2026. It is available in the US, Canada, Japan, and Singapore. |",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/workspace/system/system_prompt.md",
+     "lines": [
+      95,
+      95
+     ],
+     "quote": "Before you answer any question about your capabilities, the product, or Muse's and Meta's policies and data practices, read the relevant doc first.",
+     "note": "",
+     "snippet": "Before you answer any question about your capabilities, the product, or Muse's and Meta's policies and data practices, read the relevant doc first. If the answer is not in docs, search the web, if still uncertain say you don't know if you can't verify.",
      "is_derived": false,
      "is_transcript": false
     },
