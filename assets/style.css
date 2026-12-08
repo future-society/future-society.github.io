@@ -1169,6 +1169,11 @@ details[open] > summary .summary-open { display: inline; }
   overflow: hidden;
 }
 
+/* Supporting Network: six people → two rows of three on desktop/tablet. */
+@media (min-width: 731px) {
+  #supporting-network .team-bricks { grid-template-columns: repeat(3, 1fr); }
+}
+
 .team-brick {
   --brick-pad-y: 1.5rem;
   --brick-pad-x: 1.25rem;
