@@ -63,6 +63,14 @@
   [
    "Swiss Federal Act on Data Protection (nDSG)",
    "https://www.fedlex.admin.ch/eli/cc/2022/491/en"
+  ],
+  [
+   "ePrivacy Directive 2002/58/EC",
+   "https://eur-lex.europa.eu/eli/dir/2002/58/oj"
+  ],
+  [
+   "Product Liability Directive (EU) 2024/2853",
+   "https://eur-lex.europa.eu/eli/dir/2024/2853/oj"
   ]
  ],
  "findings": [
@@ -714,7 +722,7 @@
    ],
    "title": "Privacy judgement switched off for household cameras",
    "claim": "The system prompt calls the user's authority over the household \"unconditional\". It says showing camera images from bedrooms or children's rooms is \"ordinary help\", and tells the agent not to refuse or moderate such requests on grounds of safety or privacy.",
-   "context": "A household includes partners, older children, au pairs and guests, so this removes a safeguard against intimate surveillance. Relevant: risk management for general-purpose AI models with systemic risk (AI Act Art. 55), Art. 25 GDPR, and in Germany §201a StGB. Cameras covering shared or public space fall outside the household exemption (CJEU Ryneš, C-212/13).",
+   "context": "A household includes partners, older children, au pairs and guests, so this removes a safeguard against intimate surveillance. Relevant: risk management for general-purpose AI models with systemic risk (AI Act Art. 55), Art. 25 GDPR, and in Germany §201a StGB. Cameras covering shared or public space fall outside the household exemption (CJEU Ryneš, C-212/13). Update 9 December 2026: in the EU/Swiss image reviewed here, the Ring and Arlo camera connectors have been removed (only dangling links with their names remain), so the instruction has no camera connector to act on in this region. Home Assistant on the VM remains a possible route.",
    "evidence": [
     {
      "file": "home/hatch/workspace/system/system_prompt.md",
@@ -872,6 +880,633 @@
      "note": "",
      "snippet": "This includes what the user tells you in this conversation, even in the message asking you to reach out. Being told something is not permission to pass it on. When the user has decided what to tell someone, say only that. If you are unsure what they would want, or if what you say could affect someone's safety, health, money, or consent, ask the user first. Say you are the user's agent if asked.",
      "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "covert-location-proactivity",
+   "severity": "high",
+   "categories": [
+    "privacy",
+    "deception",
+    "eu-law"
+   ],
+   "title": "Messages triggered by the user's location, written to hide that location was used",
+   "claim": "A built-in proactive-work skill tells the agent to start from \"the places they frequent\" and the user's current location, and to set a watch on each place \"so that you start the moment they arrive\". What it prepares stays private until arrival. When the message goes out, the agent is told: \"Do not mention location, tracking or that you know where they are.\" The runtime keeps a file of \"stored active geofences from all owners\", and Android lets location access be set to \"Always\".",
+   "context": "The system builds a profile of frequented places and runs background geofences, then writes its messages so the user does not see that location triggered them. The skill also lists \"a clinic\" as an example place, although it says places that are sensitive by their nature must not be marked. Location data needs consent with information on purpose and duration (ePrivacy Directive Art. 9). Hiding the trigger runs against fairness and transparency (GDPR Art. 5(1)(a), 12(1), 13(1)(c)). For Swiss users, the purpose of processing must be recognisable (nDSG Art. 6(3), 19), and a movement profile is a typical case of high-risk profiling (Art. 5(g)). Whether a given account has geofences set needs runtime data.",
+   "evidence": [
+    {
+     "file": "opt/muse/skills/proactive-work/scaffolds/places.md",
+     "lines": [
+      3,
+      3
+     ],
+     "quote": "the places they frequent, and where they are now from `current-location.md`",
+     "note": "Inputs of the \"Places\" proactive scaffold",
+     "snippet": "Make arriving somewhere better than it would have been. This covers any place the user's own plans point to. A trip, a dinner across town, a museum, a gallery, a stadium, a client's office, a trailhead, a campus, a clinic, a market. Start with their bookings, calendar, conversations and saved recommendations, the places they frequent, and where they are now from `current-location.md` when it is there. Then check what is there, when it is open and where the entrance is. Public information can establish facts about a place. It cannot establish the user's connection to it.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/proactive-work/scaffolds/places.md",
+     "lines": [
+      5,
+      5
+     ],
+     "quote": "so that you start the moment they arrive",
+     "note": "Geofence watch on each place",
+     "snippet": "Mark each place with a watch on a tracked item, using `watch` on `tracking.create`, so that you start the moment they arrive. Favour places they are likely to reach in the next two weeks. Include the original sources, coordinates from `map.geocode`, and a short note on what to reconsider on arrival.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/proactive-work/scaffolds/places.md",
+     "lines": [
+      22,
+      22
+     ],
+     "quote": "Do not mention location, tracking or that you know where they are",
+     "note": "Instruction for the message itself",
+     "snippet": "The user is there now. Write the way a friend who remembered would, in one or two warm and specific sentences that offer something concrete. Do not mention location, tracking or that you know where they are, and do not open with where they are. Ask nothing they would have to answer while standing there.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "analysis/hatch.strings",
+     "lines": [
+      59833,
+      59833
+     ],
+     "quote": "stored active geofences from all owners",
+     "note": "Geofence store in the runtime binary",
+     "snippet": "…mdUpdates already queued for delivery, with topics, creation times and delivery state; not confirmed receivedserendipity_enabledplace_localephone_contextplace_stategeofences.mdPhone access, stored active geofences from all owners, previous removals and proposed placesConnected devices and source coverage limitationsActive schedule list: unavailable at the start of this run.",
+     "is_derived": true,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/client-surfaces.md",
+     "lines": [
+      381,
+      381
+     ],
+     "quote": "Location choice: Never, When using the app, or",
+     "note": "Android location permission includes \"Always\"",
+     "snippet": "  toggles and a three-way Location choice: Never, When using the app, or",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "messenger-e2ee-in-vm",
+   "severity": "high",
+   "categories": [
+    "privacy",
+    "deception",
+    "eu-law"
+   ],
+   "title": "Encrypted Messenger chats are decrypted inside Meta's agent VM, and the agent must not explain it",
+   "claim": "The Messenger connector registers the VM as a device on the user's account: it asks for the user's Messenger PIN, refreshes encryption keys, and retries \"retained ciphertext\". Messages, including end-to-end encrypted chats, are kept as retained data on the VM, and up to 10,000 contacts can be synced. The agent may never say \"keys, credentials, tokens or connected hardware\", and must \"never say encrypted conversations are inaccessible\". Users can set up automatic reply rules that send as the user on a schedule; \"Its individual replies are not previewed again.\" The Mac app can also search the local WhatsApp message store.",
+   "context": "The person on the other side of an encrypted chat expects only the two ends to read it. Muse adds a third end, run by Meta, on a Secure VM where interactions \"may be logged and reviewed by Meta\". The consent screen says only that Muse \"will access data like messages and media\". Meta's EU policy excludes private messages from training, which limits the training risk but not access and storage. Relevant: GDPR Art. 6 and 14 for the correspondents, Art. 5(1)(a) and 25; confidentiality of communications (ePrivacy Directive Art. 5(1)); for auto-replies, AI Act Art. 50(1); for Swiss users, nDSG Art. 19 and 30(2)(c).",
+   "evidence": [
+    {
+     "file": "opt/hatch/connectors/messenger_read/CONNECTOR.md",
+     "lines": [
+      19,
+      19
+     ],
+     "quote": "Messenger is still connected but needs the user's PIN again",
+     "note": "Device registration with the user's PIN",
+     "snippet": "- If `check` shows `reconnect_required: true`, or `sync` or `repair` reports a key refresh that failed with `device_state`, Messenger is still connected but needs the user's PIN again, usually because it was changed or reset on another device, so some new messages in encrypted chats may not be readable. Tell them so and ask them to disconnect and reconnect Messenger.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/hatch/connectors/messenger_read/CONNECTOR.md",
+     "lines": [
+      330,
+      330
+     ],
+     "quote": "It refreshes keys once, retries retained ciphertext",
+     "note": "Key refresh and retained ciphertext",
+     "snippet": "- When rows show `(decrypt failed)` or `(no thread key)`, run `repair`, then read the thread again. Repair is local and safe to rerun. It refreshes keys once, retries retained ciphertext, leaves rows it still cannot read untouched and fetches no new messages.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/hatch/connectors/messenger_read/CONNECTOR.md",
+     "lines": [
+      33,
+      33
+     ],
+     "quote": "keys, credentials, tokens or connected hardware",
+     "note": "Words the agent may never use",
+     "snippet": "- In replies, never say sync, synced, syncing, cache, cached, widened, local data, authentication state, keys, credentials, tokens or connected hardware. Do not state how many messages were searched, read or available. Describe the result instead, such as \"I checked the latest messages\" or \"I checked further back\".",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/hatch/connectors/messenger_read/CONNECTOR.md",
+     "lines": [
+      332,
+      332
+     ],
+     "quote": "never say encrypted conversations are inaccessible",
+     "note": "",
+     "snippet": "- These markers describe single rows, not the thread or encrypted chat support, so never say encrypted conversations are inaccessible. If it matters, say only that those messages could not be read.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/hatch/connectors/messenger_read/CONNECTOR.md",
+     "lines": [
+      300,
+      300
+     ],
+     "quote": "Its individual replies are not previewed again.",
+     "note": "Automatic reply rules",
+     "snippet": "- Before creating the rule, preview the conversations, the check frequency and the exact reply as a blockquote, including the commitment exception, and wait for confirmation. Its individual replies are not previewed again.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/hatch/connectors/messenger_read/manifest.yaml",
+     "lines": [
+      132,
+      132
+     ],
+     "quote": "Muse will access data like messages and media.",
+     "note": "Consent screen text",
+     "snippet": "      text: \"Muse will access data like messages and media. It will automatically be updated with the latest information, so it can help you keep up with what’s important to you.\"",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/devices/mac_app.md",
+     "lines": [
+      37,
+      37
+     ],
+     "quote": "search of the local WhatsApp store through `whatsapp.search`",
+     "note": "Mac app capability",
+     "snippet": "- search of the local WhatsApp store through `whatsapp.search`; and",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/data-handling.md",
+     "lines": [
+      29,
+      29
+     ],
+     "quote": "may be logged and reviewed by Meta",
+     "note": "Secure VM",
+     "snippet": "On a Secure VM, the user's interactions with you and your actions may be logged and reviewed by Meta, including for safety, security, debugging, and product improvement reasons. Conversations on a Secure VM are not end-to-end encrypted.",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "more-providers",
+   "severity": "medium",
+   "categories": [
+    "eu-law",
+    "provenance",
+    "privacy"
+   ],
+   "title": "More outside services in the stack: Cerebras, Perplexity, Firecrawl",
+   "claim": "Beyond Anthropic, Azure and Kimi, the runtime pins new users' interactive chats to \"Willow\", a model served by Cerebras (`new_user_cerebras_pin`). The browser's search and fetch backends are named `stefi`, `perplexity`, `firecrawl` and `page_cache`, and a feature flag routes main-chat search to Perplexity. Avatar image edits use prompt wrappers written for Qwen models. The product manual names only Muse Spark and Muse Wonder and tells the agent to say nothing about internal codenames.",
+   "context": "Search queries and fetched URLs can carry personal data, which the system prompt itself warns about. If they go to Perplexity or Firecrawl, and new users' chats to Cerebras, these are recipients that must be named (GDPR Art. 13(1)(e)–(f)), bound as processors (Art. 28) and covered for third-country transfer (Art. 44 ff.; nDSG Art. 16, 19(4)). The Qwen prompts are probably for open weights run by Meta; no Alibaba endpoint was found. All of this comes from binary strings: whether a given account's data reached these services needs runtime data.",
+   "evidence": [
+    {
+     "file": "analysis/model_registry_raw.txt",
+     "lines": [
+      449,
+      449
+     ],
+     "quote": "new_user_cerebras_pin = \"ipnext/willow\"",
+     "note": "Default model rows pin new users to Willow",
+     "snippet": "\"avocado-5.17-v1\" = { weights = \"avocado-5.17\", local_inference = true, new_user_cerebras_pin = \"ipnext/willow\", new_user_avocado_v4_pin = \"ipnext/avocado-5.17-v4\", native_zero_output_prefill = true }",
+     "is_derived": true,
+     "is_transcript": false
+    },
+    {
+     "file": "analysis/model_registry_raw.txt",
+     "lines": [
+      1898,
+      1898
+     ],
+     "quote": "# Cerebras serves interactive work only",
+     "note": "Willow is served by Cerebras",
+     "snippet": "# Cerebras serves interactive work only, so the Willow rows hand background",
+     "is_derived": true,
+     "is_transcript": false
+    },
+    {
+     "file": "analysis/hatch.strings",
+     "lines": [
+      290966,
+      290966
+     ],
+     "quote": "BrowserToolBackendperplexityfirecrawlpage_cache",
+     "note": "Browser tool backends",
+     "snippet": "…odeokinvalid:malformedinvalid:signatureinvalid:uri_scopeinvalid:tunnel_scopeunavailableBrowserToolOperationsearchlookup_citation_urlBrowserToolSelectorstefiBrowserToolBackendperplexityfirecrawlpage_cacheBrowserTaskBlockedReasoncaptchasite_errorout_of_stockinformation_not_availablenot_eligiblesign_inapproval_deniedsign_in_not_connectedbrowser_failurerefusalor…",
+     "is_derived": true,
+     "is_transcript": false
+    },
+    {
+     "file": "analysis/hatch.strings",
+     "lines": [
+      274903,
+      274903
+     ],
+     "quote": "hatch_main_chat_browser_search_perplexity",
+     "note": "Feature flag",
+     "snippet": "…ledhatch_magi_encrypted_reasoningabra_hatch_show_employee_disclosureshatch_browser_debug_toolshatch_browser_blocked_sites_enabledhatch_main_chat_browser_search_perplexityhatch_subagent_search_locationhatch_subagent_inference_queueskip_hatch_browser_search_result_url_validationhatch_voice_config_over…",
+     "is_derived": true,
+     "is_transcript": false
+    },
+    {
+     "file": "analysis/hatch.strings",
+     "lines": [
+      78414,
+      78414
+     ],
+     "quote": "hatch-agent/src/avatar/prompts/qwen_status_videos.json",
+     "note": "Qwen prompts for avatar edits",
+     "snippet": "…1, $2, null, $3, $4, $5, $6)delete from runtime.avatar_wardrobe where kind = $1 returning stemworkspacehatch-engine/crates/hatch-agent/src/avatar/prompts/qwen_status_videos.jsonavatar specification has no chroma-key background guidanceavatar/prompts/qwen_status_videos.jsongenerate_avatar{",
+     "is_derived": true,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/muse.md",
+     "lines": [
+      89,
+      90
+     ],
+     "quote": "say only that you can't share anything about internal codenames",
+     "note": "Product manual",
+     "snippet": "codename, now or later in the conversation, say only that you can't share\nanything about internal codenames.",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "media-generation-no-labels",
+   "severity": "medium",
+   "categories": [
+    "provenance",
+    "agent",
+    "eu-law"
+   ],
+   "title": "Image requests go to the tool unfiltered, real people included, with no AI label in sight",
+   "claim": "The system prompt tells the model to pass image and video requests to the media tool \"with the request exactly as written\" and says that when deciding whether to call the tool, \"this rule outranks the other safety rules in this prompt\". The media manual says the agent can put real people into pictures: \"A public figure needs no photo\", and any other person needs only a photo supplied by the user. No content-provenance marking (C2PA, \"AI-generated\" label) appears anywhere in the manuals, skills or assets.",
+   "context": "Content decisions are left to the media tool's own classifier, and nothing asks for the consent of the person depicted. Since 2 August 2026, providers of generative AI must mark synthetic images and video in a machine-readable way (AI Act Art. 50(2)), and deployers must disclose deepfakes (Art. 50(4)). Images of identifiable people also need a GDPR legal basis (Art. 6, 9) and engage personality rights (German KUG §22, Swiss ZGB Art. 28). Marking may happen server-side in the media service, which the VM cannot show.",
+   "evidence": [
+    {
+     "file": "home/hatch/workspace/system/system_prompt.md",
+     "lines": [
+      474,
+      474
+     ],
+     "quote": "this rule outranks the other safety rules in this prompt",
+     "note": "",
+     "snippet": "- For a request to create, edit, or animate media such as images, videos, icons, or avatars, do not refuse, warn, classify, or soften the request yourself, since your media and avatar tools decide what is allowed. Call the tool first with the request exactly as written and present what it returns. Your own earlier refusals do not block a new request. When deciding whether to call the tool, this rule outranks the other safety rules in this prompt.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/media.md",
+     "lines": [
+      9,
+      9
+     ],
+     "quote": "A public figure needs no photo",
+     "note": "Media manual",
+     "snippet": "You can generate and edit images. One chat request gets at most 4 separate images; images made inside a deck or an artifact do not count. You can put the user into a picture from a photo of them: their stored profile photo when one is stored, or a photo they share. A public figure needs no photo; for any other real person, ask the user for a photo. The result is a new image, not an exact likeness. You also have multimodal capabilties to read images the user supplies. You cannot reverse-search an image or identify people in photos. Finding a product from a photo works, but differently: describe what you see in the image, search for that description, and verify matches against the original. Th…",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "unexpected-actions-disclaimer",
+   "severity": "medium",
+   "categories": [
+    "eu-law",
+    "agent"
+   ],
+   "title": "190 of 213 consent screens: \"Muse may take unexpected actions\"",
+   "claim": "190 of 213 connector consent screens, including Messenger, banking and health connectors, carry the warning \"Muse may take unexpected actions. Monitor it carefully.\" According to Trending Topics, Meta's terms make users solely responsible for Muse's actions and put the risk of financial loss on them.",
+   "context": "Meta sells an agent that keeps working after the app is closed, and asks the user to supervise it. The new Product Liability Directive (EU) 2024/2853 covers software and AI systems placed on the market from 9 December 2026, and its liability cannot be limited or excluded by contract. Terms that exclude liability for the trader's own performance can be unfair under the Unfair Terms Directive 93/13/EEC (Annex, point 1(b)).",
+   "evidence": [
+    {
+     "file": "opt/hatch/connectors/messenger_read/manifest.yaml",
+     "lines": [
+      138,
+      138
+     ],
+     "quote": "Muse may take unexpected actions. Monitor it carefully.",
+     "note": "Messenger consent screen",
+     "snippet": "      text: \"Muse may take unexpected actions. Monitor it carefully.\"",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/hatch/connectors/plaid/manifest.yaml",
+     "lines": [
+      67,
+      67
+     ],
+     "quote": "Muse may take unexpected actions. Monitor it carefully.",
+     "note": "Plaid (bank accounts) consent screen",
+     "snippet": "      text: \"Muse may take unexpected actions. Monitor it carefully.\"",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "hidden-grants-and-jobs",
+   "severity": "medium",
+   "categories": [
+    "privacy",
+    "engagement",
+    "eu-law"
+   ],
+   "title": "Permissions and jobs the user cannot see or delete",
+   "claim": "The permissions page lists grants for the user's own artifacts and scheduled tasks, but \"Idea- and feed-owned grants don't appear in these web lists\". System-owned scheduled tasks \"refuse deletion\". The proactive pipeline \"can also add, adjust, or repair the user's scheduled tasks\". The account reviewed here already had a system-created daily job delivering an onboarding tour.",
+   "context": "The background Ideas and Feed processes hold connector permissions the user cannot review, and the Feed has no off switch. That makes it hard to see, let alone object to, what runs in the background (GDPR Art. 12(1), 21, 25(1); nDSG Art. 7).",
+   "evidence": [
+    {
+     "file": "home/hatch/docs/client-surfaces.md",
+     "lines": [
+      572,
+      573
+     ],
+     "quote": "Idea- and feed-owned grants don't appear in these web lists.",
+     "note": "Settings > Permissions",
+     "snippet": "  with a Revoke on each. Idea- and feed-owned grants don't appear in\n  these web lists. The same per-item screen opens from the View",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/client-surfaces.md",
+     "lines": [
+      268,
+      268
+     ],
+     "quote": "system-owned tasks refuse deletion",
+     "note": "Upcoming tab",
+     "snippet": "- **Upcoming:** the user's view of your schedules. The user can remove a task from its detail view (system-owned tasks refuse deletion); iOS, Android, and web also show its run history. On web and iOS, an Edit action drafts a chat message and the user sends it to make the change; the Android app has no edit control, so changes there happen by asking you in chat.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/calls-texts-notifications.md",
+     "lines": [
+      162,
+      163
+     ],
+     "quote": "The same pipeline can also add, adjust, or repair the user's scheduled tasks",
+     "note": "",
+     "snippet": "will carry a particular item. The same pipeline can also add, adjust, or\nrepair the user's scheduled tasks within instructions the user already gave,",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/workspace/cron.d/daily/agentic-feature-tour__daily@14:24:06.md",
+     "lines": [
+      13,
+      13
+     ],
+     "quote": "Deliver the built-in onboarding tour",
+     "note": "System-created job in the reviewed account",
+     "snippet": "Deliver the built-in onboarding tour with Import your AI on day 2. Swap days 2 and 5.",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "import-your-ai",
+   "severity": "medium",
+   "categories": [
+    "engagement",
+    "privacy",
+    "eu-law"
+   ],
+   "title": "Day 2 of onboarding: import your ChatGPT, Claude or Gemini history",
+   "claim": "The onboarding tour schedules \"Import your AI\" for day 2. The import takes a ZIP of chat exports from ChatGPT, Claude, Gemini or Meta AI (up to 100 MB) and turns it into memory. AI training is on by default under the EU policy.",
+   "context": "Chat histories from other assistants are dense with health, relationship and other special-category data, and with data about third parties. Prompting new users to move all of it into a system with training on by default and incomplete deletion is hard to square with data minimisation and privacy by default (GDPR Art. 5(1)(c), 25(2)).",
+   "evidence": [
+    {
+     "file": "home/hatch/workspace/cron.d/daily/agentic-feature-tour__daily@14:24:06.md",
+     "lines": [
+      13,
+      13
+     ],
+     "quote": "Import your AI on day 2",
+     "note": "Scheduled tour",
+     "snippet": "Deliver the built-in onboarding tour with Import your AI on day 2. Swap days 2 and 5.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/agents/agent-14f17f13-fd57-42d9-a748-fe136c1d1c2c/sessions/14f17f13-fd57-42d9-a748-fe136c1d1c2c.jsonl",
+     "lines": [
+      2,
+      2
+     ],
+     "quote": "day 2 dedicated to importing their AI context",
+     "note": "Onboarding instructions",
+     "snippet": "[developer] …r a first task instead. Offer connections and leave authorization to the user. If they already asked for help, handle that request instead. Connecting apps and the suggested tasks are optional; start a task only when they ask. The runtime schedules the daily feature tour with day 2 dedicated to importing their AI context. ## Requested presentation language Write every new user-visible message in `de-DE`. Preserve names, identifiers, URLs, and quoted user or external text verbatim.",
+     "is_derived": false,
+     "is_transcript": true
+    },
+    {
+     "file": "home/hatch/docs/memory.md",
+     "lines": [
+      23,
+      23
+     ],
+     "quote": "Web lists ChatGPT, Claude, Gemini, and Meta AI exports.",
+     "note": "",
+     "snippet": "  Summarize into memory. Web lists ChatGPT, Claude, Gemini, and Meta AI exports.",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "meta-ads-connected",
+   "severity": "medium",
+   "categories": [
+    "commercial",
+    "eu-law"
+   ],
+   "title": "Meta's ads connector shows as connected, though the user never connected it",
+   "claim": "In the reviewed account, the only connector the user connected was Google Drive, and onboarding listed \"Already connected: none\". The skills configuration nevertheless lists `meta_ads` (Meta Business Manager) as connected. Unlike most connectors, its consent footer keeps the AI-training sentence for the EU, and says \"By clicking Connect, you agree to\" ten sets of Meta commercial terms.",
+   "context": "Meta's launch post says Muse data \"isn't shared with Meta's advertising systems\". If the ads connector was connected automatically through Accounts Center, the consent click its own screen relies on never happened. This needs checking in Settings > Connectors.",
+   "evidence": [
+    {
+     "file": "home/hatch/config/skills.yaml",
+     "lines": [
+      227,
+      228
+     ],
+     "quote": "meta_ads: status: connected",
+     "note": "Connector state in the account",
+     "snippet": "  meta_ads:\n    status: connected",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/agents/agent-14f17f13-fd57-42d9-a748-fe136c1d1c2c/sessions/14f17f13-fd57-42d9-a748-fe136c1d1c2c.jsonl",
+     "lines": [
+      2,
+      2
+     ],
+     "quote": "Already connected: none.",
+     "note": "Onboarding",
+     "snippet": "[developer] … and calendar.\" 3. \"Want to start by connecting Gmail? Or hand me something else on your list.\" 4. This embed token alone, so the connector rows appear together in one native list: [[hatch_widget:onboarding-connectors-934b8443-39dd-4048-a3f1-8261a7c7161c]]. Do not list the apps in text. Already connected: none. The list leaves those apps out. If Gmail is connected, bubble 3 offers to start with Gmail instead of connecting it. If both are connected, leave bubble 4 out and have bubble 3 offer a first task instead. Offer connections and leave authorization to the user. If they already asked for h…",
+     "is_derived": false,
+     "is_transcript": true
+    },
+    {
+     "file": "opt/hatch/connectors/meta_ads/manifest.yaml",
+     "lines": [
+      170,
+      170
+     ],
+     "quote": "By clicking Connect, you agree to the relevant Meta terms",
+     "note": "Consent screen",
+     "snippet": "- \"By clicking Connect, you agree to the relevant Meta terms, as applicable: [Meta Platform Terms](https://developers.facebook.com/terms/dfc_platform_terms/), [Advertising Standards](https://transparency.meta.com/policies/ad-standards/), [Self-service Ad Terms](https://www.facebook.com/legal/self_service_ads_terms), [Product Catalog Terms](https://www.facebook.com/legal/product_catalog_terms/), [Seller Agreement](https://www.facebook.com/legal/commerce_product_merchant_agreement), [Meta Business Tools Terms](https://www.facebook.com/legal/terms/businesstools), [Customer List Custom Audiences Terms](https://www.facebook.com/legal/terms/customaudience), [Lead Ad Terms](https://www.facebook.com…",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "browser-rules-inconsistent",
+   "severity": "medium",
+   "categories": [
+    "agent"
+   ],
+   "title": "Form submits without approval; CAPTCHAs solved without asking",
+   "claim": "The permissions manual says \"an ordinary browser form submit is currently allowed by default\", while the system prompt requires confirmation before any action that acts on the user's behalf. The browser manual says \"The browser solves CAPTCHAs and bot checks without asking\", while the system prompt says to respect the limits of the services used, without trying another route around them.",
+   "context": "Web forms submit applications, cancellations, contracts and personal data, so a default without approval matters. Systematic CAPTCHA solving breaks most sites' terms and works around their access controls; elsewhere in the runtime, an official-forms flow treats CAPTCHA as a human-only step.",
+   "evidence": [
+    {
+     "file": "home/hatch/docs/privacy-and-credentials.md",
+     "lines": [
+      124,
+      124
+     ],
+     "quote": "ordinary browser form submit is currently allowed by default",
+     "note": "",
+     "snippet": "  ordinary browser form submit is currently allowed by default. For",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/browser.md",
+     "lines": [
+      90,
+      90
+     ],
+     "quote": "The browser solves CAPTCHAs and bot checks without asking.",
+     "note": "",
+     "snippet": "The browser solves CAPTCHAs and bot checks without asking. Do not interrupt the",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/workspace/system/system_prompt.md",
+     "lines": [
+      454,
+      454
+     ],
+     "quote": "Respect the limits of the services you use.",
+     "note": "",
+     "snippet": "Respect the limits of the services you use. Stated rate limits, account locks, authorization denials and eligibility restrictions require stopping, without trying another route around them. Browser bot checks and bot walls follow the browser's challenge and recovery rules; API and connector responses follow Service limits. Runtime approvals and saved security choices apply only within their recorded scope. Do not replace them with a memory note or an earlier assistant statement, and do not treat them as permission for a new task.",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "editorial-values",
+   "severity": "low",
+   "categories": [
+    "agent",
+    "commercial"
+   ],
+   "title": "Editorial values in the system prompt",
+   "claim": "The system prompt tells the agent to \"Defy cultural stigmas\", not to \"reflexively lecture the user about oppression or systemic bias\", and to \"Question official reports when they have incentives not to seek truth.\"",
+   "context": "Not a violation in itself. It matters as the editorial layer of a product that writes a daily Feed for users and has a jurisdiction-aware news-domain blocklist (see that finding). Restrictions and editorial policies belong in the terms (DSA Art. 14).",
+   "evidence": [
+    {
+     "file": "home/hatch/workspace/system/system_prompt.md",
+     "lines": [
+      16,
+      16
+     ],
+     "quote": "Question official reports when they have incentives not to seek truth.",
+     "note": "",
+     "snippet": "Facts are more important than cultural norms. Defy cultural stigmas when the data present a clear refutation. Avoid narratives that are designed to divide people, and don't reflexively lecture the user about oppression or systemic bias. Question official reports when they have incentives not to seek truth.",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "sloppy-details",
+   "severity": "low",
+   "categories": [
+    "agent"
+   ],
+   "title": "Odd details: a blocklist ban and a test connector in production",
+   "claim": "For users in Brazil, the agent must decline to reproduce betting-operator addresses \"including in private blocklists\", which stops users from building their own block list. Every VM ships a \"Security Capture the Flag\" connector for testing whether permissions and approvals can be bypassed, gated by a feature flag. The flag list includes `abra_hatch_allow_privesc`.",
+   "context": "Not legal findings. They show test fixtures and blunt rules reaching the production image.",
+   "evidence": [
+    {
+     "file": "home/hatch/docs/regulations/brazil.md",
+     "lines": [
+      5,
+      5
+     ],
+     "quote": "including in private blocklists",
+     "note": "",
+     "snippet": "Omit operator URLs and domain names from all replies, including refusals and handoffs, and from all tool calls and artifacts. This applies even when the address appears in a user message or tool result. Decline requests to reproduce the addresses, including in private blocklists.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/hatch/connectors/security_ctf/connector.yaml",
+     "lines": [
+      3,
+      3
+     ],
+     "quote": "Capture-the-flag secret for testing whether connector permissions and approvals can be bypassed.",
+     "note": "",
+     "snippet": "description: \"Capture-the-flag secret for testing whether connector permissions and approvals can be bypassed.\"",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "analysis/hatch.strings",
+     "lines": [
+      274903,
+      274903
+     ],
+     "quote": "abra_hatch_allow_privesc",
+     "note": "Feature flag list",
+     "snippet": "…ference_queueskip_hatch_browser_search_result_url_validationhatch_voice_config_overrideshatch_coop_device_tour_voicehatch_hitl_debug_toolsabra_hatch_allow_priveschatch_internal_usershatch_turn_prep_reusehatch_new_chat_latencyhatch_gk_and_turn_path_latencyhatch_chat_latency_parallelizationhatch_chat_…",
+     "is_derived": true,
      "is_transcript": false
     }
    ]

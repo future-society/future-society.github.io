@@ -33,7 +33,7 @@
     <div class="stat"><b id="stat-findings">-</b><span>Findings</span></div>
     <div class="stat"><b id="stat-evidence">-</b><span>Verified citations</span></div>
     <div class="stat"><b id="stat-high">-</b><span>High severity</span></div>
-    <div class="stat"><b>08.12.2026</b><span>Published</span></div>
+    <div class="stat"><b>09.12.2026</b><span>Updated</span></div>
   </div>
 </header>
 
@@ -71,6 +71,18 @@
           <span class="hl-sev sev-high">High</span>
           <h3>Pages about people who never agreed</h3>
           <p>An hourly job profiles each person in the user's life, ordered by closeness. Contacts, call logs, incoming texts and descriptions of the people in photos are stored too.</p>
+          <span class="go">View evidence</span>
+        </a>
+        <a class="hl-card" href="#finding-covert-location-proactivity" data-finding="covert-location-proactivity">
+          <span class="hl-sev sev-high">High</span>
+          <h3>Location used, then hidden</h3>
+          <p>Background geofences fire when the user arrives somewhere, and the agent is told: "Do not mention location, tracking or that you know where they are."</p>
+          <span class="go">View evidence</span>
+        </a>
+        <a class="hl-card" href="#finding-messenger-e2ee-in-vm" data-finding="messenger-e2ee-in-vm">
+          <span class="hl-sev sev-high">High</span>
+          <h3>Encrypted Messenger chats decrypted in the VM</h3>
+          <p>The connector registers Meta's VM as a Messenger device, keeps decrypted chats as retained data, and forbids the agent to mention keys or say encrypted chats are inaccessible.</p>
           <span class="go">View evidence</span>
         </a>
       </div>
@@ -149,13 +161,17 @@
         <dt><span class="ev-badge">GDPR</span></dt>
         <dd>Transparency at collection and the right to object (Art. 12–13, 21), explicit consent for health data (Art. 9), erasure and storage limitation (Art. 5(1)(e), 17), data protection by default (Art. 25), information for people whose data was not collected from them (Art. 14), recipients and third-country transfers (Art. 13(1)(e)–(f), 44–46).</dd>
         <dt><span class="ev-badge">AI Act</span></dt>
-        <dd>Telling people they are interacting with an AI system (Art. 50, applicable since 2 August 2026) and risk management for general-purpose models with systemic risk (Art. 55).</dd>
+        <dd>Telling people they are interacting with an AI system and marking synthetic images (Art. 50, applicable since 2 August 2026) and risk management for general-purpose models with systemic risk (Art. 55).</dd>
         <dt><span class="ev-badge">DSA</span></dt>
         <dd>A weaker fit, since Muse is mainly a personal agent, not a platform. Relevant mainly for disclosing restrictions such as the blocklist in the terms (Art. 14).</dd>
         <dt><span class="ev-badge">UCPD / UWG</span></dt>
         <dd>Misleading actions and omissions about main characteristics of the service: which model answers, what "forget" removes, what the browser can read (Directive 2005/29/EC Art. 6–7; German UWG §5, §5a).</dd>
         <dt><span class="ev-badge">nDSG</span></dt>
         <dd>For users in Switzerland: the duty to inform (Art. 19) and the requirements for processing sensitive data.</dd>
+        <dt><span class="ev-badge">ePrivacy</span></dt>
+        <dd>Confidentiality of communications (Art. 5(1)) and consent for location data (Art. 9), relevant to Messenger decryption and geofenced messages.</dd>
+        <dt><span class="ev-badge">PLD</span></dt>
+        <dd>The new Product Liability Directive (EU) 2024/2853 covers software and AI systems placed on the market from 9 December 2026, and its liability cannot be excluded by contract.</dd>
       </dl>
       <div hidden><div class="authors" id="authors"></div><div class="pub-grid" id="pubgrid"></div></div>
     </div>
@@ -176,7 +192,7 @@
 <footer>
   <div class="wrap">
     <div>A review of a Muse VM export obtained from the author's own account. This report was generated with AI and is not legal advice. Not affiliated with, endorsed by, or reviewed by Meta or the authors of the legal texts referenced. All quotations are reproduced for commentary and verification.</div>
-    <div class="mono">rev. 2026-12-08<br><a class="home-link" href="https://futuresociety.ch/">futuresociety.ch</a></div>
+    <div class="mono">rev. 2026-12-09<br><a class="home-link" href="https://futuresociety.ch/">futuresociety.ch</a></div>
   </div>
 </footer>
 
