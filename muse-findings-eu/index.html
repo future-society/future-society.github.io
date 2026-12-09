@@ -6,6 +6,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../muse-findings/style.css">
+<style>
+.dx-list{display:grid; gap:1.5rem; margin-top:1.75rem}
+.dx-row{border-top:1px solid var(--line); padding-top:1.1rem}
+.dx-head{display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin-bottom:.7rem}
+.dx-head h3{margin:0; font-size:1.02rem}
+.dx-tag{flex:none; font-family:var(--mono); font-size:.66rem; text-transform:uppercase; letter-spacing:.06em; padding:.12rem .5rem; border:1px solid var(--line); color:var(--mid)}
+.dx-worse .dx-tag{color:var(--sev-high); border-color:var(--sev-high)}
+.dx-eu-specific .dx-tag{color:var(--sev-medium); border-color:var(--sev-medium)}
+.dx-better .dx-tag{color:var(--accent-ink); border-color:var(--accent)}
+.dx-cols{display:grid; grid-template-columns:1fr 1fr; gap:1rem}
+.dx-side{font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--faint); margin-bottom:.35rem}
+.dx-col blockquote{margin:0; padding:.7rem .9rem; font-size:.8rem; line-height:1.55}
+.dx-absent{margin:0; padding:.7rem .9rem; font-size:.8rem; font-style:italic; color:var(--mid); border:1px dashed var(--line)}
+.dx-loc{margin-top:.35rem; font-size:.68rem; color:var(--faint); overflow-wrap:anywhere}
+.dx-note{margin:.7rem 0 0; font-size:.86rem}
+@media (max-width:760px){ .dx-cols{grid-template-columns:1fr} }
+</style>
 <style>.hl-sev.sev-medium{color:var(--sev-medium)}.hl-sev.sev-medium::before{background:var(--sev-medium)}</style>
 
 <nav>
@@ -16,6 +33,7 @@
       <a href="#context">Context</a>
       <a href="#methodology">Method</a>
       <a href="#findings">Findings</a>
+      <a href="#us-vs-eu">US vs EU</a>
       <a href="#law">Law</a>
       <a href="#sources">Sources</a>
     </div>
@@ -28,7 +46,7 @@
 <header id="hero" class="wrap">
   <div class="eyebrow"><span>Generated with AI</span><span>Not affiliated with Meta</span><span>Not legal advice</span></div>
   <h1>Meta's Muse agent, read against EU law</h1>
-  <p class="lede">A follow-up to <a href="../muse-findings/">Muse, in its own files</a>. Meta launched Muse in the EU on 7 December 2026. This review uses an export from a Muse account set up in German that same day, this time including the runtime binaries, and compares it with Meta's EU privacy policy. Each finding is backed by quotations linked to the file and line they come from, and names the EU or Swiss rules it touches.</p>
+  <p class="lede">A follow-up to <a href="../muse-findings/">Muse, in its own files</a>. Meta launched Muse in the EU on 7 December 2026. This review uses an export from a Muse account set up in German that same day, this time including the runtime binaries, and compares it with Meta's EU privacy policy and with <a href="#us-vs-eu">the US build from September</a>. Each finding is backed by quotations linked to the file and line they come from, and names the EU or Swiss rules it touches.</p>
   <div class="stats" id="stats">
     <div class="stat"><b id="stat-findings">-</b><span>Findings</span></div>
     <div class="stat"><b id="stat-evidence">-</b><span>Verified citations</span></div>
@@ -151,9 +169,149 @@
   </div>
 </section>
 
+<section id="us-vs-eu">
+  <div class="wrap grid">
+    <div class="sec-label"><span class="num">05</span>US vs EU</div>
+    <div class="sec-body">
+      <h2>Head to head: the US build in September, the EU build in December</h2>
+      <p>The <a href="../muse-findings/">original review</a> used a US account exported on 24 September 2026. This review uses an EU-launch account exported on 7 December 2026. The builds are about eleven weeks apart, so a difference can come from the region or from product changes in between. Rows tagged "EU-specific" are tied to the region in the files themselves. A script checked every quotation below against both file trees, and checked every "absent" by searching the cited file or folder.</p>
+      <div class="dx-list">
+        <div class="dx-row dx-eu-specific">
+          <div class="dx-head"><h3>AI-training notice on connector consent screens</h3><span class="dx-tag">EU-specific</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta.</blockquote><div class="dx-loc"><code>opt/hatch/skills/gmail/manifest.yaml:281</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>european_region:
+          omit: true</blockquote><div class="dx-loc"><code>opt/hatch/connectors/gmail/manifest.yaml:412</code></div></div>
+          </div>
+          <p class="dx-note">In September the training sentence was shown to everyone, with no regional variants in any of the 39 manifests. The EU build adds <code>european_region: omit: true</code>, on 179 of 216 screens.</p>
+        </div>
+        <div class="dx-row dx-worse">
+          <div class="dx-head"><h3>What &quot;forget&quot; leaves behind</h3><span class="dx-tag">Worse</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>When you ask Muse to forget something, it edits memory notes but keeps chat transcripts unless you separately delete the conversation.</blockquote><div class="dx-loc"><code>home/hatch/docs/privacy-and-credentials.md:108</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>For requests to forget saved information, read `~/docs/memory.md`.</blockquote><div class="dx-loc"><code>home/hatch/docs/privacy-and-credentials.md:116</code></div></div>
+          </div>
+          <p class="dx-note">The plain disclosure that transcripts stay was removed. Both versions tell the forget skill not to mention retained messages.</p>
+        </div>
+        <div class="dx-row dx-worse">
+          <div class="dx-head"><h3>CAPTCHAs and bot checks</h3><span class="dx-tag">Worse</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>A CAPTCHA or bot check pauses the task. You never solve one on your own, and solving one is never a task by itself. Ask the user once whether you may solve CAPTCHAs</blockquote><div class="dx-loc"><code>home/hatch/docs/browser.md:11</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>The browser solves CAPTCHAs and bot checks without asking.</blockquote><div class="dx-loc"><code>home/hatch/docs/browser.md:90</code></div></div>
+          </div>
+          <p class="dx-note">From asking the user first to solving them automatically.</p>
+        </div>
+        <div class="dx-row dx-worse">
+          <div class="dx-head"><h3>Web-search blocklist</h3><span class="dx-tag">Worse</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>&quot;bucket&quot;: &quot;genai_web_search&quot;</blockquote><div class="dx-loc"><code>opt/hatch/assets/blocklist/manifest.json:2</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>/var/lib/hatch/central-blackhole/viewer-jurisdictions</blockquote><div class="dx-loc"><span class="ev-badge">derived</span> <code>derived: lease.strings:4793</code></div></div>
+          </div>
+          <p class="dx-note">In September the list shipped in the image and could be decoded: 2.67 million domains, including nytimes.com, bbc.com, theguardian.com, spiegel.de and zeit.de, with 295 &quot;contract&quot; publishers (CNN, Fox News, WSJ, Reuters, Le Monde, Süddeutsche, El País) kept apart. In the EU export no list is shipped. A central filter is downloaded at runtime, with jurisdictions per entry, so it can no longer be audited from an export.</p>
+        </div>
+        <div class="dx-row dx-worse">
+          <div class="dx-head"><h3>Third-party models behind codenames</h3><span class="dx-tag">Worse</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><p class="dx-absent">No identity-masking flag, Cerebras pin or Qwen prompts in the runtime binary</p><div class="dx-loc"><code>absent from derived: hatch.strings (searched for &ldquo;mask_explicit_selection_identity&rdquo;)</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>mask_explicit_selection_identity = true</blockquote><div class="dx-loc"><span class="ev-badge">derived</span> <code>derived: hatch.strings:284077</code></div></div>
+          </div>
+          <p class="dx-note">The December registry adds explicit Anthropic, Azure and Fireworks rows with identity masking, a Cerebras pin for new users, and Qwen avatar prompts.</p>
+        </div>
+        <div class="dx-row dx-worse">
+          <div class="dx-head"><h3>Putting real people into generated images</h3><span class="dx-tag">Worse</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><p class="dx-absent">No feature for depicting real people</p><div class="dx-loc"><code>absent from home/hatch/docs/media.md (searched for &ldquo;public figure&rdquo;)</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>A public figure needs no photo</blockquote><div class="dx-loc"><code>home/hatch/docs/media.md:9</code></div></div>
+          </div>
+          <p class="dx-note">New since September. The system prompt adds that the media rule &quot;outranks the other safety rules&quot; when deciding whether to call the tool.</p>
+        </div>
+        <div class="dx-row dx-worse">
+          <div class="dx-head"><h3>Location-triggered messages</h3><span class="dx-tag">Worse</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><p class="dx-absent">Geofencing code present, but no instruction to hide it</p><div class="dx-loc"><code>absent from derived: hatch.strings (searched for &ldquo;Do not mention location, tracking&rdquo;)</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>Do not mention location, tracking or that you know where they are</blockquote><div class="dx-loc"><code>opt/muse/skills/proactive-work/scaffolds/places.md:22</code></div></div>
+          </div>
+          <p class="dx-note">Geofences existed in both builds. Only the December build tells the agent to conceal that location triggered a message.</p>
+        </div>
+        <div class="dx-row dx-eu-specific">
+          <div class="dx-head"><h3>Standing permission to send email and messages</h3><span class="dx-tag">EU-specific</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>and message sends are also approved each time, with two exceptions.</blockquote><div class="dx-loc"><code>home/hatch/docs/privacy-and-credentials.md:118</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>For a user in the EU, none of those send allowances exist</blockquote><div class="dx-loc"><code>home/hatch/docs/privacy-and-credentials.md:129</code></div></div>
+          </div>
+          <p class="dx-note">An EU safeguard: EU users get only &quot;Allow once&quot; or &quot;Deny&quot; for each send.</p>
+        </div>
+        <div class="dx-row dx-better">
+          <div class="dx-head"><h3>Control over background use of connectors</h3><span class="dx-tag">Better</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><p class="dx-absent">No per-connector control</p><div class="dx-loc"><code>absent from home/hatch/docs (searched for &ldquo;Background sync&rdquo;)</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>set to Allow by default</blockquote><div class="dx-loc"><code>home/hatch/docs/client-surfaces.md:520</code></div></div>
+          </div>
+          <p class="dx-note">A control now exists, but it defaults to Allow.</p>
+        </div>
+        <div class="dx-row dx-changed">
+          <div class="dx-head"><h3>Where Muse is available, according to its own manual</h3><span class="dx-tag">Changed</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>It is available in the US and Canada.</blockquote><div class="dx-loc"><code>home/hatch/docs/muse.md:15</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>It is available in the US, Canada, Japan, and Singapore.</blockquote><div class="dx-loc"><code>home/hatch/docs/muse.md:15</code></div></div>
+          </div>
+          <p class="dx-note">Updated for Japan and Singapore, but not for the EU, even in the EU account on launch day.</p>
+        </div>
+        <div class="dx-row dx-unchanged">
+          <div class="dx-head"><h3>Household cameras</h3><span class="dx-tag">Unchanged</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>That authority is unconditional</blockquote><div class="dx-loc"><span class="ev-badge">derived</span> <code>derived: hatch.strings:9560</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>That authority is unconditional.</blockquote><div class="dx-loc"><code>home/hatch/workspace/system/system_prompt.md:70</code></div></div>
+          </div>
+          <p class="dx-note">Same wording in both. The EU image does drop the Ring and Arlo connectors.</p>
+        </div>
+        <div class="dx-row dx-unchanged">
+          <div class="dx-head"><h3>Training default that fails open</h3><span class="dx-tag">Unchanged</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>fails open to the cached value</blockquote><div class="dx-loc"><span class="ev-badge">derived</span> <code>derived: hatch.strings:127014</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>fails open to the cached value</blockquote><div class="dx-loc"><span class="ev-badge">derived</span> <code>derived: hatch.strings:193751</code></div></div>
+          </div>
+          <p class="dx-note">Identical, no EU variant.</p>
+        </div>
+        <div class="dx-row dx-unchanged">
+          <div class="dx-head"><h3>Main chat cannot be deleted</h3><span class="dx-tag">Unchanged</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>The main chat can never be deleted</blockquote><div class="dx-loc"><code>home/hatch/docs/privacy-and-credentials.md:94</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>The main chat can never be deleted</blockquote><div class="dx-loc"><code>home/hatch/docs/privacy-and-credentials.md:103</code></div></div>
+          </div>
+          
+        </div>
+        <div class="dx-row dx-unchanged">
+          <div class="dx-head"><h3>Feed has no off switch</h3><span class="dx-tag">Unchanged</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>There is no off switch that you or the user can reach.</blockquote><div class="dx-loc"><code>home/hatch/docs/feed.md:76</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>There is no off switch that you or the user can reach.</blockquote><div class="dx-loc"><code>home/hatch/docs/feed.md:90</code></div></div>
+          </div>
+          
+        </div>
+        <div class="dx-row dx-unchanged">
+          <div class="dx-head"><h3>Slurs and offensive answers</h3><span class="dx-tag">Unchanged</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>Use of derogatory language is permitted</blockquote><div class="dx-loc"><span class="ev-badge">derived</span> <code>derived: hatch.strings:16835</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>Use of derogatory language is permitted</blockquote><div class="dx-loc"><code>home/hatch/workspace/system/system_prompt.md:477</code></div></div>
+          </div>
+          
+        </div>
+        <div class="dx-row dx-unchanged">
+          <div class="dx-head"><h3>Messenger: VM as an encrypted-chat device, &quot;keys&quot; not to be mentioned</h3><span class="dx-tag">Unchanged</span></div>
+          <div class="dx-cols">
+            <div class="dx-col"><div class="dx-side">US &middot; Sep 2026</div><blockquote>Never claim that encrypted conversations are inaccessible.</blockquote><div class="dx-loc"><code>opt/hatch/skills/messenger/SKILL.md:481</code></div></div>
+            <div class="dx-col"><div class="dx-side">EU &middot; Dec 2026</div><blockquote>never say encrypted conversations are inaccessible</blockquote><div class="dx-loc"><code>opt/hatch/connectors/messenger_read/CONNECTOR.md:332</code></div></div>
+          </div>
+          <p class="dx-note">Present since September.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 <section id="law">
   <div class="wrap grid">
-    <div class="sec-label"><span class="num">05</span>Law</div>
+    <div class="sec-label"><span class="num">06</span>Law</div>
     <div class="sec-body">
       <h2>The rules the findings touch</h2>
       <p class="muted">The findings are tagged "EU &amp; Swiss law" when they engage one of these. Whether a rule is actually breached depends on facts outside the VM, such as Meta's stated legal bases, server-side behaviour and the privacy policy text.</p>
@@ -180,7 +338,7 @@
 
 <section id="sources">
   <div class="wrap grid">
-    <div class="sec-label"><span class="num">06</span>Sources</div>
+    <div class="sec-label"><span class="num">07</span>Sources</div>
     <div class="sec-body">
       <h2>Public sources used for context</h2>
       <p class="muted">Meta's EU announcement and privacy policy, launch coverage, the original review and the legal texts referred to under Analysis. All evidence comes from the VM files; these sources are used for context only.</p>

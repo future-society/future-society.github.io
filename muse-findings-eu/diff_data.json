@@ -1,0 +1,306 @@
+{
+ "us_export": "US account, en-US, exported 24 September 2026",
+ "eu_export": "EU-launch account, de-DE / Europe/Zurich, exported 7 December 2026",
+ "rows": [
+  {
+   "topic": "AI-training notice on connector consent screens",
+   "change": "eu-specific",
+   "us": {
+    "kind": "quote",
+    "file": "opt/hatch/skills/gmail/manifest.yaml",
+    "line": 281,
+    "text": "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta.",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "opt/hatch/connectors/gmail/manifest.yaml",
+    "line": 412,
+    "text": "european_region:\n          omit: true",
+    "derived": false
+   },
+   "note": "In September the training sentence was shown to everyone, with no regional variants in any of the 39 manifests. The EU build adds `european_region: omit: true`, on 179 of 216 screens."
+  },
+  {
+   "topic": "What \"forget\" leaves behind",
+   "change": "worse",
+   "us": {
+    "kind": "quote",
+    "file": "home/hatch/docs/privacy-and-credentials.md",
+    "line": 108,
+    "text": "When you ask Muse to forget something, it edits memory notes but keeps chat transcripts unless you separately delete the conversation.",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/docs/privacy-and-credentials.md",
+    "line": 116,
+    "text": "For requests to forget saved information, read `~/docs/memory.md`.",
+    "derived": false
+   },
+   "note": "The plain disclosure that transcripts stay was removed. Both versions tell the forget skill not to mention retained messages."
+  },
+  {
+   "topic": "CAPTCHAs and bot checks",
+   "change": "worse",
+   "us": {
+    "kind": "quote",
+    "file": "home/hatch/docs/browser.md",
+    "line": 11,
+    "text": "A CAPTCHA or bot check pauses the task. You never solve one on your own, and solving one is never a task by itself. Ask the user once whether you may solve CAPTCHAs",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/docs/browser.md",
+    "line": 90,
+    "text": "The browser solves CAPTCHAs and bot checks without asking.",
+    "derived": false
+   },
+   "note": "From asking the user first to solving them automatically."
+  },
+  {
+   "topic": "Web-search blocklist",
+   "change": "worse",
+   "us": {
+    "kind": "quote",
+    "file": "opt/hatch/assets/blocklist/manifest.json",
+    "line": 2,
+    "text": "\"bucket\": \"genai_web_search\"",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "derived: lease.strings",
+    "line": 4793,
+    "text": "/var/lib/hatch/central-blackhole/viewer-jurisdictions",
+    "derived": true
+   },
+   "note": "In September the list shipped in the image and could be decoded: 2.67 million domains, including nytimes.com, bbc.com, theguardian.com, spiegel.de and zeit.de, with 295 \"contract\" publishers (CNN, Fox News, WSJ, Reuters, Le Monde, Süddeutsche, El País) kept apart. In the EU export no list is shipped. A central filter is downloaded at runtime, with jurisdictions per entry, so it can no longer be audited from an export."
+  },
+  {
+   "topic": "Third-party models behind codenames",
+   "change": "worse",
+   "us": {
+    "kind": "absent",
+    "file": "derived: hatch.strings",
+    "text": "No identity-masking flag, Cerebras pin or Qwen prompts in the runtime binary",
+    "phrase": "mask_explicit_selection_identity"
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "derived: hatch.strings",
+    "line": 284077,
+    "text": "mask_explicit_selection_identity = true",
+    "derived": true
+   },
+   "note": "The December registry adds explicit Anthropic, Azure and Fireworks rows with identity masking, a Cerebras pin for new users, and Qwen avatar prompts."
+  },
+  {
+   "topic": "Putting real people into generated images",
+   "change": "worse",
+   "us": {
+    "kind": "absent",
+    "file": "home/hatch/docs/media.md",
+    "text": "No feature for depicting real people",
+    "phrase": "public figure"
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/docs/media.md",
+    "line": 9,
+    "text": "A public figure needs no photo",
+    "derived": false
+   },
+   "note": "New since September. The system prompt adds that the media rule \"outranks the other safety rules\" when deciding whether to call the tool."
+  },
+  {
+   "topic": "Location-triggered messages",
+   "change": "worse",
+   "us": {
+    "kind": "absent",
+    "file": "derived: hatch.strings",
+    "text": "Geofencing code present, but no instruction to hide it",
+    "phrase": "Do not mention location, tracking"
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "opt/muse/skills/proactive-work/scaffolds/places.md",
+    "line": 22,
+    "text": "Do not mention location, tracking or that you know where they are",
+    "derived": false
+   },
+   "note": "Geofences existed in both builds. Only the December build tells the agent to conceal that location triggered a message."
+  },
+  {
+   "topic": "Standing permission to send email and messages",
+   "change": "eu-specific",
+   "us": {
+    "kind": "quote",
+    "file": "home/hatch/docs/privacy-and-credentials.md",
+    "line": 118,
+    "text": "and message sends are also approved each time, with two exceptions.",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/docs/privacy-and-credentials.md",
+    "line": 129,
+    "text": "For a user in the EU, none of those send allowances exist",
+    "derived": false
+   },
+   "note": "An EU safeguard: EU users get only \"Allow once\" or \"Deny\" for each send."
+  },
+  {
+   "topic": "Control over background use of connectors",
+   "change": "better",
+   "us": {
+    "kind": "absent",
+    "file": "home/hatch/docs",
+    "text": "No per-connector control",
+    "phrase": "Background sync"
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/docs/client-surfaces.md",
+    "line": 520,
+    "text": "set to Allow by default",
+    "derived": false
+   },
+   "note": "A control now exists, but it defaults to Allow."
+  },
+  {
+   "topic": "Where Muse is available, according to its own manual",
+   "change": "changed",
+   "us": {
+    "kind": "quote",
+    "file": "home/hatch/docs/muse.md",
+    "line": 15,
+    "text": "It is available in the US and Canada.",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/docs/muse.md",
+    "line": 15,
+    "text": "It is available in the US, Canada, Japan, and Singapore.",
+    "derived": false
+   },
+   "note": "Updated for Japan and Singapore, but not for the EU, even in the EU account on launch day."
+  },
+  {
+   "topic": "Household cameras",
+   "change": "unchanged",
+   "us": {
+    "kind": "quote",
+    "file": "derived: hatch.strings",
+    "line": 9560,
+    "text": "That authority is unconditional",
+    "derived": true
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/workspace/system/system_prompt.md",
+    "line": 70,
+    "text": "That authority is unconditional.",
+    "derived": false
+   },
+   "note": "Same wording in both. The EU image does drop the Ring and Arlo connectors."
+  },
+  {
+   "topic": "Training default that fails open",
+   "change": "unchanged",
+   "us": {
+    "kind": "quote",
+    "file": "derived: hatch.strings",
+    "line": 127014,
+    "text": "fails open to the cached value",
+    "derived": true
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "derived: hatch.strings",
+    "line": 193751,
+    "text": "fails open to the cached value",
+    "derived": true
+   },
+   "note": "Identical, no EU variant."
+  },
+  {
+   "topic": "Main chat cannot be deleted",
+   "change": "unchanged",
+   "us": {
+    "kind": "quote",
+    "file": "home/hatch/docs/privacy-and-credentials.md",
+    "line": 94,
+    "text": "The main chat can never be deleted",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/docs/privacy-and-credentials.md",
+    "line": 103,
+    "text": "The main chat can never be deleted",
+    "derived": false
+   },
+   "note": ""
+  },
+  {
+   "topic": "Feed has no off switch",
+   "change": "unchanged",
+   "us": {
+    "kind": "quote",
+    "file": "home/hatch/docs/feed.md",
+    "line": 76,
+    "text": "There is no off switch that you or the user can reach.",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/docs/feed.md",
+    "line": 90,
+    "text": "There is no off switch that you or the user can reach.",
+    "derived": false
+   },
+   "note": ""
+  },
+  {
+   "topic": "Slurs and offensive answers",
+   "change": "unchanged",
+   "us": {
+    "kind": "quote",
+    "file": "derived: hatch.strings",
+    "line": 16835,
+    "text": "Use of derogatory language is permitted",
+    "derived": true
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "home/hatch/workspace/system/system_prompt.md",
+    "line": 477,
+    "text": "Use of derogatory language is permitted",
+    "derived": false
+   },
+   "note": ""
+  },
+  {
+   "topic": "Messenger: VM as an encrypted-chat device, \"keys\" not to be mentioned",
+   "change": "unchanged",
+   "us": {
+    "kind": "quote",
+    "file": "opt/hatch/skills/messenger/SKILL.md",
+    "line": 481,
+    "text": "Never claim that encrypted conversations are inaccessible.",
+    "derived": false
+   },
+   "eu": {
+    "kind": "quote",
+    "file": "opt/hatch/connectors/messenger_read/CONNECTOR.md",
+    "line": 332,
+    "text": "never say encrypted conversations are inaccessible",
+    "derived": false
+   },
+   "note": "Present since September."
+  }
+ ]
+}
