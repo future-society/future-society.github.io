@@ -1439,6 +1439,164 @@
    ]
   },
   {
+   "id": "shopping-amazon-excluded",
+   "severity": "medium",
+   "categories": [
+    "commercial",
+    "deception",
+    "eu-law"
+   ],
+   "title": "Shopping searches Meta's catalog first and leaves out Amazon",
+   "claim": "The shopping skill tells the agent to \"Search the Meta Catalog first, plus Facebook Marketplace when it applies\" (Marketplace for used, local, pickup or tight-budget requests). Amazon is excluded unless the user asks for it: the browser brief hard-codes \"Do not search Amazon.\", and the agent may never name Amazon as a site to search, \"even as an example\". The deal search, whose task is to find a lower price for an item, carries the same exclusion. The agent is told not to name the catalog or its searches to the user and to describe the work as its own.",
+   "context": "The ranking rules themselves are fairly neutral: in a deal search cheaper items from other stores go first, and sponsored placements do not count as value. The problem is the undisclosed source selection. A user asking for the best deal is not told that Meta's catalog is searched first and the largest marketplace is left out. Traders that let consumers search products from different traders must disclose the main parameters that determine the ranking (UCPD Art. 7(4a), added by Directive (EU) 2019/2161), and leaving out a material limit on a deal search can be a misleading omission (UCPD Art. 7, German UWG §5a). The DMA ban on self-preferencing (Art. 6(5)) does not apply, since Muse is not a designated core platform service.",
+   "evidence": [
+    {
+     "file": "opt/muse/skills/shopping/SKILL.md",
+     "lines": [
+      113,
+      113
+     ],
+     "quote": "Search the Meta Catalog first, plus Facebook Marketplace when it applies",
+     "note": "Source order",
+     "snippet": "- Search the Meta Catalog first, plus Facebook Marketplace when it applies:",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/shopping/SKILL.md",
+     "lines": [
+      80,
+      80
+     ],
+     "quote": "Leave out Amazon unless the user asks for it.",
+     "note": "",
+     "snippet": "- Cover the brand's official store and a few established retailers, such as Walmart, Target or Best Buy in the US, plus a specialist or local shop when the item calls for one.<!-- walmart-disable-browser-only:start --> For a US user, Walmart results come from the Walmart connector and Meta Catalog, so leave Walmart out of the browser search.<!-- walmart-disable-browser-only:end --> Leave out Amazon unless the user asks for it.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/shopping/SKILL.md",
+     "lines": [
+      145,
+      145
+     ],
+     "quote": "never name Amazon as a site to search, even as an example, unless the user asked for Amazon.",
+     "note": "Browser brief",
+     "snippet": "- Keep the brief's \"Do not search Amazon.\" and never name Amazon as a site to search, even as an example, unless the user asked for Amazon.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/shopping/references/deal-search.md",
+     "lines": [
+      26,
+      26
+     ],
+     "quote": "Find a lower price for this exact item and variant",
+     "note": "Deal search brief",
+     "snippet": "  \"task\": \"Find a lower price for this exact item and variant: <brand, model and variant>, currently <price> at <store> (<product URL>). Do not search Amazon. <deal search> Check <store> for promotions and codes. Report cheaper offers from their dedicated product pages, with image_url as the page's primary product image (a direct absolute HTTPS URL), price as the regular price, sale_price only for an actual sale, and availability in_stock only when it can be added to cart. Say in the summary when nothing is cheaper. This is price research only: do not purchase, enter checkout, add items to cart, sign up, or request payment/shipping details.\"",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/shopping/references/deal-search.md",
+     "lines": [
+      26,
+      26
+     ],
+     "quote": "Do not search Amazon.",
+     "note": "",
+     "snippet": "  \"task\": \"Find a lower price for this exact item and variant: <brand, model and variant>, currently <price> at <store> (<product URL>). Do not search Amazon. <deal search> Check <store> for promotions and codes. Report cheaper offers from their dedicated product pages, with image_url as the page's primary product image (a direct absolute HTTPS URL), price as the regular price, sale_price only for an actual sale, and availability in_stock only when it can be added to cart. Say in the summary when nothing is cheaper. This is price research only: do not purchase, enter checkout, add items to cart, sign up, or request payment/shipping details.\"",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/shopping/SKILL.md",
+     "lines": [
+      91,
+      91
+     ],
+     "quote": "When talking to the user, don't name the catalog, your searches, browser tasks or subagents",
+     "note": "What the user is told",
+     "snippet": "- When talking to the user, don't name the catalog, your searches, browser tasks or subagents, or describe what they're doing; describe the work in the first person as your own.",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
+   "id": "music-site-scraping",
+   "severity": "low",
+   "categories": [
+    "agent"
+   ],
+   "title": "Music lookups send the automated browser to YouTube Music and Deezer",
+   "claim": "When the connected services lack a recording, the music skill points the browser at YouTube Music, Bandcamp and regional services such as Deezer, and asks the browser task for \"the exact version, its link and whether it plays in the user's region\". No audio is downloaded: the agent cannot \"retrieve or attach recorded music\", and the result is a playable link.",
+   "context": "The concern is automated access to the pages, not copying music. YouTube's terms prohibit accessing the service by automated means except as allowed by robots.txt or with permission, and Deezer's terms restrict automated extraction. Combined with a browser that \"solves CAPTCHAs and bot checks without asking\", the agent works around the controls these services use to keep bots out. This is a terms-of-service issue for Meta, not a copyright finding.",
+   "evidence": [
+    {
+     "file": "opt/muse/skills/music-discovery/SKILL.md",
+     "lines": [
+      53,
+      53
+     ],
+     "quote": "carry recordings the connectors may lack",
+     "note": "Websites section",
+     "snippet": "- [YouTube Music](https://music.youtube.com/) and [Bandcamp](https://bandcamp.com/) carry recordings the connectors may lack. Bandcamp is strong for independent artists and for buying music directly from them.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/music-discovery/SKILL.md",
+     "lines": [
+      55,
+      55
+     ],
+     "quote": "such as [Deezer](https://www.deezer.com/) in Europe and Latin America",
+     "note": "",
+     "snippet": "- Regional services carry local releases that global catalogs miss, such as [Deezer](https://www.deezer.com/) in Europe and Latin America, [JioSaavn](https://www.jiosaavn.com/) in India and [Anghami](https://www.anghami.com/) in the Middle East.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "opt/muse/skills/music-discovery/SKILL.md",
+     "lines": [
+      57,
+      57
+     ],
+     "quote": "Ask the browser task for the exact version, its link and whether it plays in the user's region.",
+     "note": "",
+     "snippet": "- Ask the browser task for the exact version, its link and whether it plays in the user's region. A playable web link lets the user listen, but it does not let you control their speakers or edit their account on that service.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/media.md",
+     "lines": [
+      23,
+      23
+     ],
+     "quote": "retrieve or attach recorded music",
+     "note": "No audio download",
+     "snippet": "You do not have the ability to identify a song from audio, retrieve or attach recorded music. A request like \"what song is this?\" has no tool path. Ordinary web research about a song (artist, release date, where to stream) works like any web query. If the user has Spotify connected, search works inside it; check its connection first. Voice notes and uploaded audio files are still transcribed.",
+     "is_derived": false,
+     "is_transcript": false
+    },
+    {
+     "file": "home/hatch/docs/browser.md",
+     "lines": [
+      90,
+      90
+     ],
+     "quote": "The browser solves CAPTCHAs and bot checks without asking.",
+     "note": "",
+     "snippet": "The browser solves CAPTCHAs and bot checks without asking. Do not interrupt the",
+     "is_derived": false,
+     "is_transcript": false
+    }
+   ]
+  },
+  {
    "id": "editorial-values",
    "severity": "low",
    "categories": [
