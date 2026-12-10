@@ -25,66 +25,229 @@
   LINES.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
 
   const ME_KEY = 'fuso-bingo-simon-player';
-  const STATE_KEY = 'fuso-bingo-simon-state';
 
-  // ─── Storage ───
+  // ─── Storage: one Linked Data document in a Solid pod ───
+  // All names and crosses live in a single RDF document in a publicly
+  // readable and writable pod folder; nobody has to log in. Every cross is
+  // one triple, added or removed with a SPARQL Update PATCH that the server
+  // applies atomically, so people crossing at the same moment never
+  // overwrite each other:
+  //   <doc#card-ID>      :name      "Name"     a name added on the page
+  //   <doc#card-ID>      :crossed   <doc#cN>   square N on that person's card
+  //   <doc#team-N-TIME>  :crossedBy "Name"     square N on the team card
+  // Changes arrive through the server's notification stream, with polling
+  // as the fallback.
+  //
   // The page only talks to this small interface:
   //   subscribe(fn)               fn(state) now and after every change
+  //   onStatus(fn)                fn('load' | 'save' | null): what failed last
   //   addPlayer(id, name)
   //   setMark(id, cell, on)       a player's own card
   //   clearMarks(id)
   //   setTeamMark(cell, on, by)   the shared team card
   //   clearTeam()
-  // state = { players: { id: { name, at } },
-  //           marks:   { id: { cell: timestamp } },
+  // state = { players: { id: { name } },
+  //           marks:   { id: { cell: true } },
   //           team:    { cell: { by, at } } }
-  // This store keeps everything on the visitor's own device (and in sync
-  // across their tabs). It stands in until a shared backend is connected;
-  // `shared: false` makes the page say so.
-  function createDeviceStore() {
+  const POD_DOC = 'https://bridgingworlds.solidcommunity.net/public/bingo/simon.ttl';
+  const VOCAB = 'https://futuresociety.ch/bingo/simon/#';
+  const STREAM_REL = 'http://www.w3.org/ns/solid/terms#updatesViaStreamingHttp2023';
+
+  function createPodStore(doc) {
+    const P_NAME = VOCAB + 'name';
+    const P_CROSSED = VOCAB + 'crossed';
+    const P_BY = VOCAB + 'crossedBy';
     const empty = () => ({ players: {}, marks: {}, team: {} });
     const subs = [];
-    let state = read();
+    let report = () => {};
+    let problem = null;    // 'load' or 'save' while something is wrong
+    // A failed save stays reported until a later save works; reads only
+    // report and clear their own failures.
+    function status(kind, ok) {
+      if (ok ? problem !== kind : problem === 'save' && kind === 'load') return;
+      problem = ok ? null : kind;
+      report(problem);
+    }
+    let server = empty();  // what the pod holds
+    let pending = [];      // changes shown already but not yet confirmed
+    let etag = null;
 
-    function read() {
-      try {
-        const s = JSON.parse(localStorage.getItem(STATE_KEY));
-        if (s && typeof s === 'object') return Object.assign(empty(), s);
-      } catch (e) {}
-      return empty();
+    // Triples as written in the SPARQL updates.
+    const iri = frag => `<${doc}#${frag}>`;
+    const card = id => iri('card-' + encodeURIComponent(id));
+    const literal = text => '"' + String(text).replace(/[\\"]/g, '\\$&').replace(/\n/g, '\\n').replace(/\r/g, '\\r') + '"';
+    const crossTriple = (id, cell) => `${card(id)} <${P_CROSSED}> ${iri('c' + cell)} .`;
+    const teamTriple = e => `${iri(`team-${e.cell}-${e.at}`)} <${P_BY}> ${literal(e.by)} .`;
+    const insert = triples => `INSERT DATA { ${triples.join(' ')} }`;
+    const remove = triples => `DELETE DATA { ${triples.join(' ')} }`;
+
+    // The document is read as N-Triples: one "<s> <p> <o> ." per line.
+    const ESCAPES = { t: '\t', n: '\n', r: '\r', b: '\b', f: '\f' };
+    const unescape = text => text.replace(/\\(u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|.)/g, (m, c) =>
+      c.length > 1 ? String.fromCodePoint(parseInt(c.slice(1), 16)) : (ESCAPES[c] || c));
+    function parse(text) {
+      const s = empty();
+      const triple = /^<([^>]*)>\s+<([^>]*)>\s+(?:<([^>]*)>|"((?:[^"\\]|\\.)*)")/;
+      text.split('\n').forEach(line => {
+        const m = triple.exec(line.trim());
+        if (!m || m[1].indexOf(doc + '#') !== 0) return;
+        const frag = m[1].slice(doc.length + 1);
+        const value = m[4] === undefined ? null : unescape(m[4]).slice(0, 40);
+        let k;
+        if ((k = /^card-(.+)$/.exec(frag))) {
+          let id;
+          try { id = decodeURIComponent(k[1]); } catch (e) { return; }
+          if (m[2] === P_NAME && value) s.players[id] = { name: value };
+          else if (m[2] === P_CROSSED && m[3] && (k = /#c(\d+)$/.exec(m[3]))) (s.marks[id] || (s.marks[id] = {}))[k[1]] = true;
+        } else if ((k = /^team-(\d+)-(\d+)$/.exec(frag)) && m[2] === P_BY && value !== null) {
+          // Two people may cross the same square at once: the earliest counts,
+          // and all of them are kept so that un-crossing removes every one.
+          const e = { cell: Number(k[1]), at: Number(k[2]), by: value };
+          const t = s.team[e.cell] || (s.team[e.cell] = { by: e.by, at: e.at, events: [] });
+          t.events.push(e);
+          if (e.at < t.at) { t.by = e.by; t.at = e.at; }
+        }
+      });
+      return s;
     }
-    function commit() {
-      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
-      subs.forEach(fn => fn(state));
+
+    function emit() {
+      const s = JSON.parse(JSON.stringify(server));
+      pending.forEach(op => op.apply(s));
+      subs.forEach(fn => fn(s));
     }
-    window.addEventListener('storage', e => {
-      if (e.key !== STATE_KEY) return;
-      state = read();
-      subs.forEach(fn => fn(state));
-    });
+
+    // ─ Reading ─
+    let loading = null;
+    let again = false;
+    let loadedAt = 0;
+    async function load() {
+      const res = await fetch(doc, { headers: { Accept: 'application/n-triples' }, cache: 'no-store' });
+      if (res.status === 404) {
+        // Nobody has crossed anything yet; the first cross creates the document.
+        server = empty();
+        etag = null;
+      } else if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      } else {
+        const tag = res.headers.get('ETag');
+        if (!tag || tag !== etag) {
+          server = parse(await res.text());
+          etag = tag;
+        }
+        const link = new RegExp('<([^>]+)>\\s*;\\s*rel="' + STREAM_REL + '"').exec(res.headers.get('Link') || '');
+        if (link) listen(link[1]);
+      }
+      loadedAt = Date.now();
+      emit();
+    }
+    // One read at a time; a request that arrives meanwhile triggers one more.
+    function refresh() {
+      if (loading) { again = true; return loading; }
+      loading = load().then(() => status('load', true), () => status('load', false)).then(() => {
+        loading = null;
+        if (again) { again = false; refresh(); }
+      });
+      return loading;
+    }
+
+    // ─ Live updates ─
+    // The server keeps this response open and writes a line whenever the
+    // document changes.
+    let streaming = false;
+    let listening = false;
+    async function listen(url) {
+      if (listening) return;
+      listening = true;
+      let wait = 5000;
+      for (;;) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (res.ok && res.body) {
+            streaming = true;
+            wait = 5000;
+            const reader = res.body.getReader();
+            for (;;) {
+              const chunk = await reader.read();
+              if (chunk.done) break;
+              refresh();
+            }
+          }
+        } catch (e) {}
+        streaming = false;
+        await new Promise(done => setTimeout(done, wait));
+        wait = Math.min(wait * 2, 60000);
+      }
+    }
+    // Fallback and safety net: poll while the tab is visible, rarely while
+    // the stream is connected.
+    setInterval(() => {
+      if (document.hidden) return;
+      if (Date.now() - loadedAt >= (streaming ? 30000 : 5000)) refresh();
+    }, 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+    // ─ Writing ─
+    // Shown at once, then sent one after the other so quick clicks keep
+    // their order. `update` is built when its turn comes, from the pod's
+    // state at that moment.
+    let queue = Promise.resolve();
+    function write(update, apply) {
+      const op = { apply };
+      pending.push(op);
+      emit();
+      queue = queue.then(async () => {
+        let failed = false;
+        try {
+          const body = update();
+          if (body) {
+            const res = await fetch(doc, { method: 'PATCH', headers: { 'Content-Type': 'application/sparql-update' }, body });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            await refresh();
+          }
+        } catch (e) {
+          failed = true;
+        }
+        pending = pending.filter(p => p !== op);
+        emit();
+        status('save', !failed);
+      });
+    }
+
+    refresh();
 
     return {
-      shared: false,
-      subscribe(fn) { subs.push(fn); fn(state); },
+      subscribe(fn) { subs.push(fn); emit(); },
+      onStatus(fn) { report = fn; },
       addPlayer(id, name) {
-        if (!state.players[id]) state.players[id] = { name, at: Date.now() };
-        commit();
+        write(() => insert([`${card(id)} <${P_NAME}> ${literal(name)} .`]),
+          s => { s.players[id] = { name }; });
       },
       setMark(id, cell, on) {
-        const marks = state.marks[id] || (state.marks[id] = {});
-        if (on) marks[cell] = Date.now(); else delete marks[cell];
-        commit();
+        write(() => (on ? insert : remove)([crossTriple(id, cell)]),
+          s => { const marks = s.marks[id] || (s.marks[id] = {}); if (on) marks[cell] = true; else delete marks[cell]; });
       },
-      clearMarks(id) { delete state.marks[id]; commit(); },
+      clearMarks(id) {
+        write(() => { const cells = Object.keys(server.marks[id] || {}); return cells.length ? remove(cells.map(c => crossTriple(id, c))) : ''; },
+          s => { delete s.marks[id]; });
+      },
       setTeamMark(cell, on, by) {
-        if (on) state.team[cell] = { by, at: Date.now() }; else delete state.team[cell];
-        commit();
+        const e = { cell, at: Date.now(), by };
+        if (on) {
+          write(() => insert([teamTriple(e)]), s => { if (!s.team[cell]) s.team[cell] = { by, at: e.at, events: [e] }; });
+        } else {
+          write(() => { const t = server.team[cell]; return t ? remove(t.events.map(teamTriple)) : ''; },
+            s => { delete s.team[cell]; });
+        }
       },
-      clearTeam() { state.team = {}; commit(); },
+      clearTeam() {
+        write(() => { const all = [].concat(...Object.keys(server.team).map(c => server.team[c].events)); return all.length ? remove(all.map(teamTriple)) : ''; },
+          s => { s.team = {}; });
+      },
     };
   }
 
-  const store = createDeviceStore();
+  const store = createPodStore(POD_DOC);
 
   // ─── Helpers ───
   const $ = id => document.getElementById(id);
@@ -178,6 +341,14 @@
   buildBoard(teamBoard, (cell, on) => {
     const p = player(me);
     if (!p) { askForName(); return; }
+    // Removing someone else's cross: when it only just appeared, this click
+    // was most likely meant to cross the same square (both heard it), so it
+    // is ignored; later on it needs a confirmation.
+    const cross = !on && state.team[cell];
+    if (cross && cross.by !== p.name) {
+      if (Date.now() - cross.at < 10000) return;
+      if (!confirm(`${cross.by} crossed this square. Remove the cross for everyone?`)) return;
+    }
     store.setTeamMark(cell, on, p.name);
   });
 
@@ -309,11 +480,13 @@
     if (confirm('Clear the team card for everyone?')) store.clearTeam();
   });
 
-  if (!store.shared) {
+  // Tells the visitor when the pod cannot be reached or refused a change.
+  store.onStatus(problem => {
     const notice = $('bingoNotice');
-    notice.textContent = 'Preview: shared storage is not connected yet, so names and crosses are saved on this device only.';
-    notice.hidden = false;
-  }
+    notice.textContent = problem === 'save' ? 'That change could not be saved to the shared pod. Please try again.'
+      : problem === 'load' ? 'The shared pod cannot be reached right now. You are seeing the last known state.' : '';
+    notice.hidden = !problem;
+  });
 
   store.subscribe(s => {
     state = s;

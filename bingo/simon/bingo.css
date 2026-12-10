@@ -15,7 +15,8 @@ section { scroll-margin-top: 56px; }
 }
 .bingo-lede { margin-top: 1rem; max-width: 720px; }
 
-/* Shown only while the page has no shared storage (see bingo.js). */
+/* Shown only when the shared pod cannot be reached or refuses a change
+   (see bingo.js). */
 .bingo-notice {
   margin-top: 1rem;
   max-width: 720px;
