@@ -256,10 +256,14 @@
     .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
   const when = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
 
-  // Every current team member (assets/team.js) has a card from the start;
-  // anyone else can add their name on the page.
+  // Every current team member (assets/team.js) has a card from the start,
+  // except Simon, whom the bingo is about; anyone else can add their name
+  // on the page.
+  const SUBJECT = 'Simon Mayer';
   const ROSTER = {};
-  if (typeof teamMembers !== 'undefined') teamMembers.forEach(m => { ROSTER[slug(m.name)] = { name: m.name }; });
+  if (typeof teamMembers !== 'undefined') {
+    teamMembers.filter(m => m.name !== SUBJECT).forEach(m => { ROSTER[slug(m.name)] = { name: m.name }; });
+  }
 
   // Crossed squares (plus the free one) and the completed lines among them.
   function analyse(marks) {
