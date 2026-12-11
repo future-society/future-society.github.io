@@ -109,7 +109,7 @@ section { scroll-margin-top: 56px; }
 .bingo-cell.is-crossed .bingo-cell-x { display: block; }
 
 /* Who crossed it (team card). Hidden while the squares are phone-sized; the
-   "Latest crosses" list carries the same information there. */
+   "Crossed by" list names the people there. */
 .bingo-cell-by {
   display: none;
   max-width: 100%;
@@ -292,8 +292,6 @@ section { scroll-margin-top: 56px; }
 .bingo-status .bingo-link { margin-top: 0; flex-basis: 100%; }
 
 /* Team panel */
-.bingo-as { font-size: 0.95rem; font-weight: 500; color: var(--black); }
-.bingo-as.is-empty { font-weight: 300; color: var(--text-quiet); }
 .bingo-latest-label { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--divider); }
 .bingo-latest { list-style: none; }
 .bingo-latest li {

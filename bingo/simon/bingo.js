@@ -1,6 +1,6 @@
 // Team bingo: "Simon's random trivia before a call involves …".
 // Everyone has a card under their own name, all cards can be opened by
-// anyone, and one shared team card is crossed off together.
+// anyone, and the team card shows every square that anyone has crossed.
 (function () {
   'use strict';
 
@@ -34,7 +34,7 @@
   // overwrite each other:
   //   <doc#card-ID>      :name      "Name"     a name added on the page
   //   <doc#card-ID>      :crossed   <doc#cN>   square N on that person's card
-  //   <doc#team-N-TIME>  :crossedBy "Name"     square N on the team card
+  // The team card is not stored: it is worked out from everyone's cards.
   // Changes arrive through the server's notification stream, with polling
   // as the fallback.
   //
@@ -44,11 +44,8 @@
   //   addPlayer(id, name)
   //   setMark(id, cell, on)       a player's own card
   //   clearMarks(id)
-  //   setTeamMark(cell, on, by)   the shared team card
-  //   clearTeam()
   // state = { players: { id: { name } },
-  //           marks:   { id: { cell: true } },
-  //           team:    { cell: { by, at } } }
+  //           marks:   { id: { cell: true } } }
   const POD_DOC = 'https://bridgingworlds.solidcommunity.net/public/bingo/simon.ttl';
   const VOCAB = 'https://futuresociety.ch/bingo/simon/#';
   const STREAM_REL = 'http://www.w3.org/ns/solid/terms#updatesViaStreamingHttp2023';
@@ -56,8 +53,7 @@
   function createPodStore(doc) {
     const P_NAME = VOCAB + 'name';
     const P_CROSSED = VOCAB + 'crossed';
-    const P_BY = VOCAB + 'crossedBy';
-    const empty = () => ({ players: {}, marks: {}, team: {} });
+    const empty = () => ({ players: {}, marks: {} });
     const subs = [];
     let report = () => {};
     let problem = null;    // 'load' or 'save' while something is wrong
@@ -77,7 +73,6 @@
     const card = id => iri('card-' + encodeURIComponent(id));
     const literal = text => '"' + String(text).replace(/[\\"]/g, '\\$&').replace(/\n/g, '\\n').replace(/\r/g, '\\r') + '"';
     const crossTriple = (id, cell) => `${card(id)} <${P_CROSSED}> ${iri('c' + cell)} .`;
-    const teamTriple = e => `${iri(`team-${e.cell}-${e.at}`)} <${P_BY}> ${literal(e.by)} .`;
     const insert = triples => `INSERT DATA { ${triples.join(' ')} }`;
     const remove = triples => `DELETE DATA { ${triples.join(' ')} }`;
 
@@ -99,13 +94,6 @@
           try { id = decodeURIComponent(k[1]); } catch (e) { return; }
           if (m[2] === P_NAME && value) s.players[id] = { name: value };
           else if (m[2] === P_CROSSED && m[3] && (k = /#c(\d+)$/.exec(m[3]))) (s.marks[id] || (s.marks[id] = {}))[k[1]] = true;
-        } else if ((k = /^team-(\d+)-(\d+)$/.exec(frag)) && m[2] === P_BY && value !== null) {
-          // Two people may cross the same square at once: the earliest counts,
-          // and all of them are kept so that un-crossing removes every one.
-          const e = { cell: Number(k[1]), at: Number(k[2]), by: value };
-          const t = s.team[e.cell] || (s.team[e.cell] = { by: e.by, at: e.at, events: [] });
-          t.events.push(e);
-          if (e.at < t.at) { t.by = e.by; t.at = e.at; }
         }
       });
       return s;
@@ -231,19 +219,6 @@
         write(() => { const cells = Object.keys(server.marks[id] || {}); return cells.length ? remove(cells.map(c => crossTriple(id, c))) : ''; },
           s => { delete s.marks[id]; });
       },
-      setTeamMark(cell, on, by) {
-        const e = { cell, at: Date.now(), by };
-        if (on) {
-          write(() => insert([teamTriple(e)]), s => { if (!s.team[cell]) s.team[cell] = { by, at: e.at, events: [e] }; });
-        } else {
-          write(() => { const t = server.team[cell]; return t ? remove(t.events.map(teamTriple)) : ''; },
-            s => { delete s.team[cell]; });
-        }
-      },
-      clearTeam() {
-        write(() => { const all = [].concat(...Object.keys(server.team).map(c => server.team[c].events)); return all.length ? remove(all.map(teamTriple)) : ''; },
-          s => { s.team = {}; });
-      },
     };
   }
 
@@ -280,7 +255,7 @@
   const statusHtml = a => `<strong>${a.count}</strong> of ${TOTAL} crossed ${bingoTag(a.bingos)}`;
 
   // ─── Who is playing, and whose card is open ───
-  let state = { players: {}, marks: {}, team: {} };
+  let state = { players: {}, marks: {} };
   let players = ROSTER;  // the team plus the names added on the page
   let me = null;       // the name picked on this device
   let viewing = null;  // someone else's card opened from "All Cards"
@@ -298,20 +273,24 @@
   const myBoard = $('myBoard');
   const teamBoard = $('teamBoard');
 
+  // Without onToggle the card is display only: its squares are not buttons.
   function buildBoard(board, onToggle) {
+    const tag = onToggle ? 'button' : 'div';
+    const attrs = onToggle ? 'type="button" aria-pressed="false"' : 'role="img"';
     board.innerHTML = CELLS.map((text, i) => text === null
       ? `<div class="bingo-cell is-free" role="img" aria-label="Free square"><i class="ph-bold ph-star" aria-hidden="true"></i></div>`
-      : `<button class="bingo-cell" type="button" data-cell="${i}" aria-pressed="false">
+      : `<${tag} class="bingo-cell" ${attrs} data-cell="${i}">
           <i class="ph-bold ph-x bingo-cell-x" aria-hidden="true"></i>
           <span class="bingo-cell-text">${escapeHtml(text)}</span>
           <span class="bingo-cell-by"></span>
-        </button>`).join('');
-    board.addEventListener('click', e => {
+        </${tag}>`).join('');
+    if (onToggle) board.addEventListener('click', e => {
       const cell = e.target.closest('button.bingo-cell');
       if (cell) onToggle(Number(cell.dataset.cell), cell.getAttribute('aria-pressed') !== 'true');
     });
   }
 
+  // byOf(i) lists the names of those who crossed square i (team card).
   function paintBoard(board, a, locked, byOf) {
     board.classList.toggle('is-locked', locked);
     board.parentElement.classList.toggle('has-bingo', a.bingos > 0);
@@ -320,12 +299,17 @@
       cell.classList.toggle('is-line', a.inLine.has(i));
       if (i === FREE) return;
       cell.classList.toggle('is-crossed', on);
-      cell.setAttribute('aria-pressed', String(on));
-      if (locked) cell.setAttribute('aria-disabled', 'true'); else cell.removeAttribute('aria-disabled');
-      const by = (on && byOf && byOf(i)) || '';
-      // First name only: the squares are small.
-      cell.querySelector('.bingo-cell-by').textContent = by.split(' ')[0];
-      if (by) cell.title = 'Crossed by ' + by; else cell.removeAttribute('title');
+      const names = (on && byOf && byOf(i)) || [];
+      if (cell.tagName === 'BUTTON') {
+        cell.setAttribute('aria-pressed', String(on));
+        if (locked) cell.setAttribute('aria-disabled', 'true'); else cell.removeAttribute('aria-disabled');
+      } else {
+        cell.setAttribute('aria-label', CELLS[i] + (on ? ', crossed by ' + names.join(', ') : ', not crossed'));
+      }
+      // First name only, or a count: the squares are small.
+      cell.querySelector('.bingo-cell-by').textContent =
+        names.length > 1 ? names.length + ' people' : names.length ? names[0].split(' ')[0] : '';
+      if (names.length) cell.title = 'Crossed by ' + names.join(', '); else cell.removeAttribute('title');
     });
   }
 
@@ -342,19 +326,7 @@
     if (!player(me)) { askForName(); return; }
     store.setMark(me, cell, on);
   });
-  buildBoard(teamBoard, (cell, on) => {
-    const p = player(me);
-    if (!p) { askForName(); return; }
-    // Removing someone else's cross: when it only just appeared, this click
-    // was most likely meant to cross the same square (both heard it), so it
-    // is ignored; later on it needs a confirmation.
-    const cross = !on && state.team[cell];
-    if (cross && cross.by !== p.name) {
-      if (Date.now() - cross.at < 10000) return;
-      if (!confirm(`${cross.by} crossed this square. Remove the cross for everyone?`)) return;
-    }
-    store.setTeamMark(cell, on, p.name);
-  });
+  buildBoard(teamBoard, null);
 
   // ─── Rendering ───
   function renderSelect() {
@@ -387,24 +359,23 @@
     $('myClear').hidden = !mine || foreign || a.count === 0;
   }
 
+  // The team card: a square is crossed as soon as anyone has crossed it on
+  // their own card.
   function renderTeam() {
-    const mine = player(me);
-    const a = analyse(state.team);
-    paintBoard(teamBoard, a, !mine, i => state.team[i] && state.team[i].by);
-
-    const as = $('teamAs');
-    as.textContent = mine ? mine.name : 'Pick your name under My Card first.';
-    as.classList.toggle('is-empty', !mine);
+    const by = {};      // square -> names of those who crossed it
+    const counts = [];  // per person: how many squares they crossed
+    Object.keys(players).sort((a, b) => players[a].name.localeCompare(players[b].name)).forEach(id => {
+      const cells = Object.keys(state.marks[id] || {}).filter(c => CELLS[c]);
+      cells.forEach(c => { (by[c] || (by[c] = [])).push(players[id].name); });
+      if (cells.length) counts.push({ name: players[id].name, n: cells.length });
+    });
+    const a = analyse(by);
+    paintBoard(teamBoard, a, true, i => by[i]);
     $('teamStatus').innerHTML = statusHtml(a);
-    $('teamClear').hidden = !mine || a.count === 0;
 
-    const latest = Object.keys(state.team)
-      .map(k => ({ cell: Number(k), by: state.team[k].by, at: state.team[k].at }))
-      .filter(m => CELLS[m.cell])
-      .sort((x, y) => y.at - x.at)
-      .slice(0, 5);
-    $('teamLatest').innerHTML = latest.length
-      ? latest.map(m => `<li>${escapeHtml(CELLS[m.cell])}<span class="bingo-latest-meta">${escapeHtml(m.by || 'Someone')} &middot; ${when.format(new Date(m.at))}</span></li>`).join('')
+    counts.sort((x, y) => y.n - x.n);
+    $('teamLatest').innerHTML = counts.length
+      ? counts.map(c => `<li>${escapeHtml(c.name)}<span class="bingo-latest-meta">${c.n} ${c.n === 1 ? 'square' : 'squares'}</span></li>`).join('')
       : '<li class="is-empty">Nothing crossed yet.</li>';
   }
 
@@ -479,9 +450,6 @@
 
   $('myClear').addEventListener('click', () => {
     if (player(me) && confirm('Clear all crosses on your card?')) store.clearMarks(me);
-  });
-  $('teamClear').addEventListener('click', () => {
-    if (confirm('Clear the team card for everyone?')) store.clearTeam();
   });
 
   // Tells the visitor when the pod cannot be reached or refused a change.
