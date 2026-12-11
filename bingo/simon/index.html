@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('fuso-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simon Bingo | Future Society Hub | University of St.Gallen</title>
+  <meta name="description" content="The FuSo team bingo: Simon's random trivia before a call. Cross a square off when you hear it in a meeting.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Future Society Hub, University of St.Gallen">
+  <link rel="icon" href="../../assets/fuso-logo-text-only.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://futuresociety.ch/bingo/simon/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/phosphor/style.css">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="bingo.css">
+</head>
+<body data-analytics-prefix="bingo-">
+
+<nav>
+  <div class="container">
+    <a class="nav-logo" href="../../" aria-label="FuSo home">
+      <span class="nav-wordmark">Fu<span class="accent-text">So</span></span>
+    </a>
+    <ul id="navMenu">
+      <li><a href="#card">My Card</a></li>
+      <li><a href="#team">Team Card</a></li>
+      <li><a href="#all">All Cards</a></li>
+      <li class="nav-extras">
+        <a class="nav-extras-social" href="https://www.linkedin.com/company/future-society-hub" target="_blank" rel="noopener" aria-label="FuSo on LinkedIn">
+          <i class="ph-bold ph-linkedin-logo" aria-hidden="true"></i>
+        </a>
+        <a class="nav-extras-social" href="https://mu.social/profile/fuso.eurosky.social" target="_blank" rel="noopener" aria-label="FuSo on BlueSky">
+          <i class="ph-bold ph-butterfly" aria-hidden="true"></i>
+        </a>
+        <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-toggle>
+          <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><i class="ph-bold ph-sun icon-sun" aria-hidden="true"></i><i class="ph-bold ph-moon icon-moon" aria-hidden="true"></i></span></span>
+        </button>
+      </li>
+    </ul>
+    <a class="nav-social" href="https://www.linkedin.com/company/future-society-hub" target="_blank" rel="noopener" aria-label="FuSo on LinkedIn">
+      <i class="ph-bold ph-linkedin-logo" aria-hidden="true"></i>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main class="bingo-main">
+
+<!-- MY CARD -->
+<section id="card">
+  <div class="container">
+    <div class="grid">
+      <div class="focus-label">
+        <p class="section-label">Bingo</p>
+      </div>
+      <div class="focus-intro">
+        <h1 class="bingo-h1">Simon <span class="accent-text">Bingo</span></h1>
+        <p class="bingo-lede">Simon's random trivia before a call involves one of the squares below. Heard one in a meeting? Cross it off.</p>
+        <p class="bingo-notice" id="bingoNotice" role="status" hidden></p>
+      </div>
+      <div class="bingo-body">
+        <aside class="bingo-panel" aria-label="Player">
+          <label class="bingo-field-label" for="playerSelect">Playing as</label>
+          <div class="bingo-select">
+            <select id="playerSelect"></select>
+            <i class="ph-bold ph-caret-down" aria-hidden="true"></i>
+          </div>
+          <button class="bingo-link" type="button" id="addToggle" aria-expanded="false" aria-controls="addForm"><i class="ph-bold ph-user-plus" aria-hidden="true"></i>Add your name</button>
+          <form class="bingo-add" id="addForm" hidden>
+            <label class="bingo-field-label" for="addName">Your name</label>
+            <div class="bingo-add-row">
+              <input id="addName" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Luka">
+              <button class="bingo-btn" type="submit">Add</button>
+            </div>
+          </form>
+          <p class="bingo-status" id="myStatus" aria-live="polite"></p>
+          <ol class="bingo-how">
+            <li>Pick your name. Not on the list? Add it.</li>
+            <li>Simon says it in a meeting: cross the square off. Click again to undo.</li>
+            <li>Five in a row, column or diagonal is a bingo. The star is free.</li>
+          </ol>
+          <button class="bingo-link bingo-clear" type="button" id="myClear" hidden><i class="ph-bold ph-arrow-counter-clockwise" aria-hidden="true"></i>Clear my card</button>
+        </aside>
+        <div class="bingo-board-wrap">
+          <div class="bingo-letters" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+          <div class="bingo-board" id="myBoard" role="group" aria-label="My bingo card"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM CARD -->
+<section id="team">
+  <div class="container">
+    <div class="grid">
+      <div class="focus-label">
+        <p class="section-label">Team</p>
+      </div>
+      <div class="focus-intro">
+        <h2>Team <span class="accent-text">Card</span></h2>
+        <p class="bingo-lede">One card for everyone. Whoever hears it first crosses it off for the whole team.</p>
+      </div>
+      <div class="bingo-body">
+        <aside class="bingo-panel" aria-label="Team card status">
+          <p class="bingo-field-label">Crossing as</p>
+          <p class="bingo-as" id="teamAs"></p>
+          <p class="bingo-status" id="teamStatus" aria-live="polite"></p>
+          <p class="bingo-field-label bingo-latest-label">Latest crosses</p>
+          <ul class="bingo-latest" id="teamLatest"></ul>
+          <button class="bingo-link bingo-clear" type="button" id="teamClear" hidden><i class="ph-bold ph-arrow-counter-clockwise" aria-hidden="true"></i>Clear team card</button>
+        </aside>
+        <div class="bingo-board-wrap">
+          <div class="bingo-letters" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+          <div class="bingo-board" id="teamBoard" role="group" aria-label="Team bingo card"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALL CARDS -->
+<section id="all">
+  <div class="container">
+    <div class="grid">
+      <div class="focus-label">
+        <p class="section-label">Everyone</p>
+      </div>
+      <div class="focus-intro">
+        <h2>All <span class="accent-text">Cards</span></h2>
+        <p class="bingo-lede">Everyone on the team has a card, and every card is public. Open one to see what its owner has heard so far.</p>
+      </div>
+      <div class="bingo-all" id="allCards"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-logo">
+      <img src="../../assets/fuso-logo-white-small.svg" alt="FuSo logo">
+      <div>
+        <p class="footer-wordmark">Future Society Hub</p>
+        <p class="footer-tagline">where tech and society fuse</p>
+      </div>
+    </div>
+    <img class="footer-hsg" loading="lazy" src="../../assets/images/HSG_Logo_EN_RGB.png" alt="University of St.Gallen">
+    <img class="footer-hsg footer-hsg-dark" loading="lazy" src="../../assets/images/HSG_Logo_EN_RGB_Weiss.png" alt="University of St.Gallen">
+    <button class="theme-switch footer-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-toggle>
+      <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><i class="ph-bold ph-sun icon-sun" aria-hidden="true"></i><i class="ph-bold ph-moon icon-moon" aria-hidden="true"></i></span></span>
+    </button>
+    <p class="footer-privacy">Names and crosses entered on this page are stored in a public <a href="https://solidproject.org/" target="_blank" rel="noopener">Solid</a> pod and are visible to everyone who opens it. Which name you picked is remembered on your device only. We measure visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: cookieless and anonymous.</p>
+  </div>
+</footer>
+
+<script src="../../assets/team.js"></script>
+<script src="bingo.js"></script>
+
+<!-- Analytics: GoatCounter (cookieless, no personal data stored) -->
+<script data-goatcounter="https://fuso.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<script src="../../assets/analytics.js" defer></script>
+
+</body>
+</html>
