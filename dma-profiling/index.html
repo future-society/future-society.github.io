@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A day with Luka | DMA Profiling Explorer</title>
+  <meta name="description" content="Join Luka Bekavac on a simulated trip to Split, Croatia. See what seven apps might infer from a like, a search or a booking.">
+  <link rel="icon" href="../assets/fuso-logo-text-only.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://futuresociety.ch/dma-profiling/">
+  <script>(function(){try{var t=localStorage.getItem('fuso-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/phosphor/style.css">
+  <link rel="stylesheet" href="explorer.css">
+  <link rel="stylesheet" href="journey.css">
+  <script defer src="sources.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="explorer.js"></script>
+  <script defer src="stories.js"></script>
+  <script defer src="screens.js"></script>
+  <script defer src="journey.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#explorer">Skip to the comparison</a>
+<nav aria-label="Main">
+  <div class="container">
+    <a class="nav-logo" href="#top"><span class="nav-wordmark">Fu<span class="accent-text">So</span></span><span class="project-name">DMA Profiling</span></a>
+    <div class="links" id="navigation">
+      <a href="#journeys" aria-current="location">Journeys</a>
+      <a href="#explorer">Flow map</a>
+      <a href="#method">About</a>
+    </div>
+    <button id="theme" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+      <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><i class="ph-bold ph-sun icon-sun"></i><i class="ph-bold ph-moon icon-moon"></i></span></span>
+    </button>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<main>
+  <section id="journeys" aria-label="Luka’s journeys">
+    <div class="pinned-story">
+      <div class="app-bar">
+        <div class="container app-choices" role="group" aria-label="Choose an app"></div>
+      </div>
+      <div class="container stage">
+        <div class="story-copy">
+          <div class="persona">
+            <span class="shot luka" aria-hidden="true"></span>
+            <div><strong>Luka Bekavac, 27</strong><span>St. Gallen, Switzerland</span></div>
+          </div>
+          <div id="story-text" aria-live="polite" aria-atomic="true"></div>
+          <button id="experiment" hidden></button>
+        </div>
+        <div class="demo">
+          <div class="device">
+            <div class="screen" aria-hidden="true"></div>
+            <button id="tap" type="button" aria-label="Interact with the simulation"></button>
+          </div>
+        </div>
+        <div class="insights">
+          <div id="capture" aria-live="polite" aria-atomic="true"></div>
+          <button id="open-profile" aria-haspopup="dialog"><i class="ph-bold ph-fingerprint" aria-hidden="true"></i><span class="shot luka" aria-hidden="true"></span><span><span class="view-label">View </span>Luka’s profile</span> <span id="profile-count"></span></button>
+        </div>
+        <svg id="connector" aria-hidden="true"><path class="wire"/><path class="pulse"/><circle class="terminal" r="5"/><circle class="terminal" r="5"/></svg>
+      </div>
+      <div class="container journey-control">
+        <button class="scroll-hint"><i class="ph-bold ph-mouse-scroll" aria-hidden="true"></i><span>Scroll to continue</span></button>
+        <div class="timeline"><span class="swipe-label">Scroll</span>
+          <span id="position"></span>
+          <div id="ticks" role="group" aria-label="Jump to a step"></div>
+        </div>
+        <div class="transport">
+          <button id="prev" type="button">Back</button>
+          <button id="next" type="button">Next step</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="container finish" id="finish">
+     <div><p class="hero-label">Journey complete</p><h2 id="finish-title"></h2><p id="finish-text"></p></div>
+     <div class="finish-options">
+       <button id="summary">View Luka’s profile</button>
+       <button id="replay"><i class="ph-bold ph-arrow-counter-clockwise" aria-hidden="true"></i> Replay</button>
+       <button id="another"></button>
+     </div>
+  </div>
+
+  <dialog id="profile" aria-labelledby="profile-title">
+    <div class="dialog-bar">
+      <div class="persona"><span class="shot luka" aria-hidden="true"></span><div><h2 id="profile-title">Luka’s profile</h2><span id="profile-app"></span></div></div>
+      <button id="close-profile" aria-label="Close profile" autofocus><i class="ph-bold ph-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="profile-intro">
+      <strong>Luka Bekavac, 27</strong> · St. Gallen, Switzerland
+      <p>PhD candidate in Computer Science at the University of St. Gallen</p>
+      <ul aria-label="Luka’s interests"><li>Hiking</li><li>Chess</li><li>Travel</li><li>Padel</li></ul>
+    </div>
+    <p class="disclaimer">Luka shared these interests. Below, see what the app might infer from his simulated actions alone.</p>
+    <div id="history-list"></div>
+  </dialog>
+  <section id="explorer" aria-labelledby="explorer-title">
+    <div class="container">
+      <div class="map-title"><h2 id="explorer-title">How the data connects</h2>
+      <p>Trace data from seven companies to the decisions it can influence. Select a platform to explore its journey.</p></div>
+      <noscript>This comparison requires JavaScript. See the <a href="https://digital-markets-act-cases.ec.europa.eu/reports/consumer-profiling-reports">Commission’s register</a> for the original sources.</noscript>
+      <div class="toolbar">
+        <div class="view-switch" role="group" aria-label="Comparison view">
+          <button id="flowButton" aria-pressed="true"><i class="ph-bold ph-flow-arrow" aria-hidden="true"></i>Flow map</button>
+          <button id="tableButton" aria-pressed="false"><i class="ph-bold ph-table" aria-hidden="true"></i>Table</button>
+        </div>
+        <div class="tools">
+          <label class="select"><span class="visually-hidden">Platform</span><i class="ph-bold ph-funnel" aria-hidden="true"></i><select id="platform"><option value="">All platforms</option></select><i class="ph-bold ph-caret-down" aria-hidden="true"></i></label>
+          <button class="export" id="export"><i class="ph-bold ph-download-simple" aria-hidden="true"></i>Export CSV</button>
+        </div>
+      </div>
+      <div id="flow">
+        <div class="graph-grid headlines" aria-hidden="true"><span>Data used</span><span>Platform</span><span>Purpose</span></div>
+        <div class="graph-grid map" role="group" aria-label="Select an input, platform or purpose to show related examples">
+          <div id="input" role="group" aria-label="Data used"></div>
+          <svg aria-hidden="true" class="ribbons" id="left" viewBox="0 0 300 416" preserveAspectRatio="none"></svg>
+          <div id="company" role="group" aria-label="Platform"></div>
+          <svg aria-hidden="true" class="ribbons" id="right" viewBox="0 0 300 416" preserveAspectRatio="none"></svg>
+          <div id="use" role="group" aria-label="Purpose"></div>
+        </div>
+      </div>
+      <div class="guide">
+        <span id="guide-text"><i class="ph-bold ph-cursor-click" aria-hidden="true"></i>Select a data type, platform or purpose to trace its connections.</span>
+        <span id="selection" role="status"></span>
+        <button class="reset" hidden><i class="ph-bold ph-arrow-counter-clockwise" aria-hidden="true"></i>Clear filters</button>
+      </div>
+      <button id="enter-story" hidden></button>
+      <div id="evidence" hidden>
+        <h3 id="matches"></h3>
+        <div id="results"></div>
+      </div>
+    </div>
+  </section>
+  <section id="method" aria-labelledby="method-title">
+    <div class="container method-layout">
+      <h2 id="method-title">About this<br>simulation</h2>
+      <div>
+        <h3>Meet Luka Bekavac</h3>
+        <p><a href="https://lukabekavac.github.io/">Luka</a> is a 27-year-old PhD candidate in Computer Science at the University of St. Gallen. He studies how platforms decide what people see. Outside research, he enjoys hiking, chess, travelling and padel.</p>
+        <p>In this simulation, Luka is planning a trip to Split, Croatia. His portrait and background are real. The posts, searches, purchases and other events are fictional. Each journey runs independently in your browser. The demo sends no actions to the apps.</p>
+        <h3>What can an app learn?</h3>
+        <p>A like on a photo of Split could mean Luka wants to visit. He could also just be cheering on a friend. The pop-ups show selected events and context that a service could record, followed by one possible interpretation. You can change an action in each journey and watch what happens to Luka’s profile.</p>
+        <h3>How to read the flow map</h3>
+        <p>The comparison groups services by company and draws on public descriptions of profiling under Article 15 of the Digital Markets Act. Instagram illustrates Meta, the App Store illustrates Apple and LinkedIn illustrates Microsoft. Each line represents an example. Its width doesn’t indicate how often the company uses that data.</p>
+        <p>Companies may describe inputs for an entire service without identifying which features use them. The examples span several years and don’t establish what happened to an individual or what every app does today.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="container"><span>DMA Profiling Explorer</span><a href="../">Future Society Hub</a><a href="#top">Back to top</a></div></footer>
+</body>
+</html>
