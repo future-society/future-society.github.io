@@ -7,17 +7,40 @@
   const box = logo && logo.closest('.hero-logo');
   if (!box) return;
 
-  // One caption per state: whole, six bites, gone.
+  // One caption per state: whole, six bites, gone. Each bite points to one
+  // of our projects: [text, project, url].
+  const P = {
+    cocoda: 'https://snsf-cocoda.github.io/', flag: 'https://www.flag-safe.ch', solid: 'https://sosy2027.org',
+    justice: 'https://arcl.unil.ch/', cslaw: 'https://cslaweurope.org/', realities: 'https://doi.org/10.1145/3715336.3735709',
+  };
   const T = {
     en: { alt: 'FuSo logo, baked at 180 °C. Click to take a bite.',
-          lines: ['Logo temporarily edible. Happy holidays!', 'Mmh, sprinkles.', 'Save some for the team.', 'Studies show one more cannot hurt.',
-                  'Our circuits run on sugar.', 'Peer review: delicious.', 'Last bite. Promise.', 'All gone. Click to bake a fresh one.'] },
+          lines: ['Happy holidays! This logo is edible. Go on, take a bite.',
+                  ['Systemic risk assessment of this cookie: delicious.', 'CoCoDa', P.cocoda],
+                  ['Sprinkles: flagged safe.', 'Flag&Safe', P.flag],
+                  ['Every crumb keeps its own data.', 'Solid Symposium 2027', P.solid],
+                  ['Do you have a right to another bite?', 'Bridging Justice', P.justice],
+                  ['Shared with colleagues across Europe.', 'CS & Law Europe', P.cslaw],
+                  ['In your personalized reality, the cookie is still whole.', 'Personalized Realities', P.realities],
+                  'All gone. Click to bake a fresh one.'] },
     de: { alt: 'FuSo-Logo, gebacken bei 180 °C. Klicken zum Abbeissen.',
-          lines: ['Logo vorübergehend essbar. Frohe Festtage!', 'Mmh, Streusel.', 'Lass dem Team noch etwas übrig.', 'Studien zeigen: Einer geht noch.',
-                  'Unsere Schaltkreise laufen mit Zucker.', 'Peer Review: köstlich.', 'Letzter Bissen. Versprochen.', 'Alles weg. Klicken für ein frisches.'] },
+          lines: ['Frohe Festtage! Dieses Logo ist essbar. Nur zu, beiss ab.',
+                  ['Systemrisiko-Prüfung dieses Kekses: köstlich.', 'CoCoDa', P.cocoda],
+                  ['Streusel: als sicher geflaggt.', 'Flag&Safe', P.flag],
+                  ['Jeder Krümel verwaltet seine eigenen Daten.', 'Solid Symposium 2027', P.solid],
+                  ['Gibt es ein Recht auf noch einen Bissen?', 'Bridging Justice', P.justice],
+                  ['Geteilt mit Kolleg·innen in ganz Europa.', 'CS & Law Europe', P.cslaw],
+                  ['In deiner personalisierten Realität ist der Keks noch ganz.', 'Personalized Realities', P.realities],
+                  'Alles weg. Klicken für ein frisches.'] },
     fr: { alt: 'Logo FuSo, cuit à 180 °C. Cliquez pour croquer.',
-          lines: ['Logo provisoirement comestible. Joyeuses fêtes !', 'Mmh, des vermicelles.', "Gardez-en pour l'équipe.", 'Les études le montrent : encore une bouchée.',
-                  'Nos circuits tournent au sucre.', 'Évaluation par les pairs : délicieux.', 'Dernière bouchée. Promis.', 'Plus rien. Cliquez pour en cuire un autre.'] },
+          lines: ['Joyeuses fêtes ! Ce logo se mange. Allez, croquez.',
+                  ['Évaluation des risques systémiques de ce biscuit : délicieux.', 'CoCoDa', P.cocoda],
+                  ['Vermicelles : signalés sans danger.', 'Flag&Safe', P.flag],
+                  ['Chaque miette garde ses propres données.', 'Solid Symposium 2027', P.solid],
+                  ['Avez-vous droit à une autre bouchée ?', 'Bridging Justice', P.justice],
+                  ["Partagé avec des collègues dans toute l'Europe.", 'CS & Law Europe', P.cslaw],
+                  ['Dans votre réalité personnalisée, le biscuit est encore entier.', 'Personalized Realities', P.realities],
+                  'Plus rien. Cliquez pour en cuire un autre.'] },
   };
   const t = T[document.documentElement.lang] || T.en;
 
@@ -41,21 +64,34 @@
   logo.alt = t.alt;
   logo.setAttribute('role', 'button');
   logo.tabIndex = 0;
-  box.classList.add('hero-logo--cookie');
+  // cookie-untouched: wiggles now and then until the first bite.
+  box.classList.add('hero-logo--cookie', 'cookie-untouched');
 
   const caption = document.createElement('p');
   caption.className = 'holiday-caption';
   caption.setAttribute('aria-live', 'polite');
-  caption.textContent = t.lines[0];
+  show(t.lines[0]);
   box.appendChild(caption);
+
+  function show(line) {
+    caption.replaceChildren();
+    if (typeof line === 'string') { caption.textContent = line; return; }
+    const [text, project, url] = line;
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = '<i class="ph-bold ph-arrow-up-right" aria-hidden="true"></i>';
+    a.prepend(project + ' ');
+    caption.append(text + ' ', a);
+  }
 
   let bites = 0;
   function bite() {
+    box.classList.remove('cookie-untouched');
     bites = (bites + 1) % (BITES.length + 2);
     const m = bites <= BITES.length ? mask(bites) : '';
     logo.style.webkitMaskImage = logo.style.maskImage = m;
     box.classList.toggle('cookie-gone', bites > BITES.length);
-    caption.textContent = t.lines[bites];
+    show(t.lines[bites]);
   }
   logo.addEventListener('click', bite);
   logo.addEventListener('keydown', e => {

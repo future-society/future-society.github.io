@@ -2105,6 +2105,15 @@ footer .container {
 .hero-logo--cookie img { border-radius: 50%; cursor: pointer; transition: transform 0.25s, opacity 0.4s; }
 .hero-logo--cookie img:hover { transform: rotate(-6deg); }
 .hero-logo--cookie img:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* Until the first bite, a short wiggle every 7 s hints that it can be eaten. */
+.cookie-untouched img { animation: cookie-wiggle 7s ease-in-out 3s infinite; }
+.cookie-untouched img:hover { animation: none; }
+@keyframes cookie-wiggle {
+  0%, 88%, 100% { transform: rotate(0); }
+  90% { transform: rotate(-8deg); }
+  93% { transform: rotate(6deg); }
+  96% { transform: rotate(-3deg); }
+}
 .hero-logo--cookie img { -webkit-mask-composite: source-in; mask-composite: intersect; }
 /* Eaten: the cookie fades out (it stays clickable to bake a fresh one) and
    a few crumbs remain where it lay. */
@@ -2125,7 +2134,11 @@ footer .container {
   position: absolute; top: calc(100% + 0.75rem); left: 0; right: 0;
   margin: 0; text-align: center; font-size: 0.75rem; color: var(--text-quiet);
 }
+.holiday-caption a { color: var(--accent-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.holiday-caption a:hover { text-decoration: underline; }
+.holiday-caption a .ph-bold { font-size: 0.7em; }
 .hero-logo:has(.song-menu:not([hidden])) .holiday-caption { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .hero-logo--cookie img { transition: none; }
+  .cookie-untouched img { animation: none; }
 }
