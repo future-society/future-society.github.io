@@ -42,7 +42,7 @@
       links: [['project', 'https://opentermsarchive.org/en/', 'ph-arrow-up-right']] },
     { type: 'event', date: '2026-11-04', title: 'Social Media goes Social',
       sub: { en: 'Expert discussion, Konrad-Adenauer-Stiftung', de: 'Fachgespräch, Konrad-Adenauer-Stiftung', fr: "Discussion d'experts, Konrad-Adenauer-Stiftung" },
-      img: 'assets/images/events/kas-social-media-goes-social.webp',
+      img: 'assets/images/events/kas-social-media-goes-social.webp?v=2',
       links: [['slides', 'event-slides/kas-social-media-goes-social/', 'ph-presentation-chart']] },
     { type: 'event', date: '2026-11-04', title: 'Legal Design Workshop', sub: '',
       img: X + 'event-legal-design.jpg',
