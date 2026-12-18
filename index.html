@@ -225,7 +225,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/phosphor/style.css">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-18b">
 </head>
 <body>
 
@@ -236,9 +236,9 @@
       <span class="nav-wordmark">Fu<span class="accent-text">So</span></span>
     </a>
     <ul id="navMenu">
+      <li><a href="#events">Events</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#concrete">Projects</a></li>
-      <li><a href="#events">Events</a></li>
       <li><a href="#focus">Focus Areas</a></li>
       <li class="nav-has-sub">
         <a href="#participate">Participate<i class="ph-bold ph-caret-down nav-caret" aria-hidden="true"></i></a>
@@ -312,6 +312,8 @@
     </div>
   </div>
 </div>
+<!-- Holiday cookie logo until 4 Jan 2027; runs right after the logo so the swap does not flash. -->
+<script src="assets/holiday.js?v=2026-12-18d"></script>
 <audio id="fuseSong" preload="none"></audio>
 <audio id="amplifySong" src="assets/audio/AMPLIFY.mp3" preload="none"></audio>
 
@@ -326,70 +328,6 @@
 </div>
 </header>
 
-<!-- ABOUT -->
-<section id="about">
-  <div class="container">
-    <div class="grid">
-      <div class="about-label">
-        <p class="section-label">About</p>
-      </div>
-      <div class="about-headline">
-        <h2>Addressing the pressing issues of technology requires <span class="accent-text">fusing disciplines.</span></h2>
-      </div>
-      <div class="about-body">
-        <p>FuSo is a hub and point of contact that addresses the opportunities and risks of technology from start to end, grounded on the newest scientific insights.</p>
-        <p>Based at University of St.Gallen, we link expertise from the <a href="https://scs.unisg.ch" target="_blank" rel="noopener">School of Computer Science</a> and <a href="https://www.unisg.ch/de/universitaet/schools/law/" target="_blank" rel="noopener">Law School</a> to deliver evidence-informed, full-stack solutions for academics, public administrations, NGOs, and industry.</p>
-      </div>
-      <div class="about-fullstack">
-        <h3 style="margin-bottom: 1rem; font-size: 1.2rem;">Full Stack: From Insight to Impact</h3>
-        <p>Where other hubs stop at research, FuSo accompanies stakeholders across the entire journey: ideating, co-creating, mitigating risks, implementing, and evaluating in the real world.</p>
-      </div>
-      <div class="toolbox process-flow">
-        <span class="chain-label">Insight</span>
-        <span class="flow-arrow flow-arrow-endpoint" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="block-group">
-          <span class="block-item">Policy Analysis</span>
-          <span class="block-item">Risk Assessment</span>
-        </span>
-        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="block-group">
-          <span class="block-item">Co-Creation</span>
-          <span class="block-item">Implementation</span>
-        </span>
-        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="block-group">
-          <span class="block-item">Impact Assessment</span>
-          <span class="block-item">User-Centered Evaluation</span>
-        </span>
-        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="block-group">
-          <span class="block-item">Policy Response</span>
-          <span class="block-item">Deployment</span>
-        </span>
-        <span class="flow-arrow flow-arrow-endpoint" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="chain-label">Impact</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- GET CONCRETE -->
-<section id="concrete">
-  <div class="container">
-    <div class="grid">
-      <div class="concrete-label">
-        <p class="section-label">Projects</p>
-      </div>
-      <div class="concrete-header">
-        <h2>Get <span class="accent-text">concrete.</span> What does this mean?</h2>
-      </div>
-      <div class="projects-container">
-        <div class="projects-list" id="projectsList"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- EVENTS -->
 <section id="events">
   <div class="container">
@@ -401,6 +339,14 @@
         <h2>Fu<span class="accent-text">So</span> Events Tracker</h2>
       </div>
       <div class="events-body">
+        <div class="event-box recent">
+          <p class="event-box-heading">Recently at FuSo</p>
+          <div class="reel-wrap">
+            <button type="button" class="reel-arrow reel-arrow--prev" data-dir="-1" aria-label="Previous"><i class="ph-bold ph-arrow-left" aria-hidden="true"></i></button>
+            <div class="reel" id="recentReel" tabindex="0" aria-label="Recent events and talks"></div>
+            <button type="button" class="reel-arrow reel-arrow--next" data-dir="1" aria-label="Next"><i class="ph-bold ph-arrow-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
         <div class="events-columns">
           <div class="event-box">
             <p class="event-box-heading">Upcoming Events</p>
@@ -757,6 +703,70 @@
   </div>
 </section>
 
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="grid">
+      <div class="about-label">
+        <p class="section-label">About</p>
+      </div>
+      <div class="about-headline">
+        <h2>Addressing the pressing issues of technology requires <span class="accent-text">fusing disciplines.</span></h2>
+      </div>
+      <div class="about-body">
+        <p>FuSo is a hub and point of contact that addresses the opportunities and risks of technology from start to end, grounded on the newest scientific insights.</p>
+        <p>Based at University of St.Gallen, we link expertise from the <a href="https://scs.unisg.ch" target="_blank" rel="noopener">School of Computer Science</a> and <a href="https://www.unisg.ch/de/universitaet/schools/law/" target="_blank" rel="noopener">Law School</a> to deliver evidence-informed, full-stack solutions for academics, public administrations, NGOs, and industry.</p>
+      </div>
+      <div class="about-fullstack">
+        <h3 style="margin-bottom: 1rem; font-size: 1.2rem;">Full Stack: From Insight to Impact</h3>
+        <p>Where other hubs stop at research, FuSo accompanies stakeholders across the entire journey: ideating, co-creating, mitigating risks, implementing, and evaluating in the real world.</p>
+      </div>
+      <div class="toolbox process-flow">
+        <span class="chain-label">Insight</span>
+        <span class="flow-arrow flow-arrow-endpoint" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="block-group">
+          <span class="block-item">Policy Analysis</span>
+          <span class="block-item">Risk Assessment</span>
+        </span>
+        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="block-group">
+          <span class="block-item">Co-Creation</span>
+          <span class="block-item">Implementation</span>
+        </span>
+        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="block-group">
+          <span class="block-item">Impact Assessment</span>
+          <span class="block-item">User-Centered Evaluation</span>
+        </span>
+        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="block-group">
+          <span class="block-item">Policy Response</span>
+          <span class="block-item">Deployment</span>
+        </span>
+        <span class="flow-arrow flow-arrow-endpoint" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="chain-label">Impact</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GET CONCRETE -->
+<section id="concrete">
+  <div class="container">
+    <div class="grid">
+      <div class="concrete-label">
+        <p class="section-label">Projects</p>
+      </div>
+      <div class="concrete-header">
+        <h2>Get <span class="accent-text">concrete.</span> What does this mean?</h2>
+      </div>
+      <div class="projects-container">
+        <div class="projects-list" id="projectsList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- FOCUS AREAS -->
 <section id="focus">
   <div class="container">
@@ -1009,6 +1019,7 @@
 </footer>
 
 <script src="assets/team.js"></script>
+<script src="assets/recent.js?v=2026-12-18e"></script>
 <script>
   renderTeam('en');
 

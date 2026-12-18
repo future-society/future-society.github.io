@@ -65,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/phosphor/style.css">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-18b">
 </head>
 <body>
 
@@ -76,9 +76,9 @@
       <span class="nav-wordmark">Fu<span class="accent-text">So</span></span>
     </a>
     <ul id="navMenu">
+      <li><a href="#events">Événements</a></li>
       <li><a href="#about">À propos</a></li>
       <li><a href="#concrete">Projets</a></li>
-      <li><a href="#events">Événements</a></li>
       <li><a href="#focus">Domaines</a></li>
       <li class="nav-has-sub">
         <a href="#participate">Participer<i class="ph-bold ph-caret-down nav-caret" aria-hidden="true"></i></a>
@@ -152,6 +152,8 @@
     </div>
   </div>
 </div>
+<!-- Holiday cookie logo until 4 Jan 2027; runs right after the logo so the swap does not flash. -->
+<script src="assets/holiday.js?v=2026-12-18d"></script>
 <audio id="fuseSong" preload="none"></audio>
 <audio id="amplifySong" src="assets/audio/AMPLIFY.mp3" preload="none"></audio>
 
@@ -166,70 +168,6 @@
 </div>
 </header>
 
-<!-- ABOUT -->
-<section id="about">
-  <div class="container">
-    <div class="grid">
-      <div class="about-label">
-        <p class="section-label">À propos</p>
-      </div>
-      <div class="about-headline">
-        <h2>Répondre aux défis pressants de la technologie suppose de <span class="accent-text">faire fusionner les disciplines.</span></h2>
-      </div>
-      <div class="about-body">
-        <p>FuSo est à la fois un hub et un point de contact. Nous examinons les opportunités et les risques des nouvelles technologies de bout en bout, en nous appuyant sur les connaissances scientifiques les plus récentes.</p>
-        <p>Implantés à l'Université de Saint-Gall, nous réunissons les expertises de la <a href="https://scs.unisg.ch" target="_blank" rel="noopener">School of Computer Science</a> et de la <a href="https://www.unisg.ch/de/universitaet/schools/law/" target="_blank" rel="noopener">Law School</a> pour livrer des solutions full-stack, ancrées dans la recherche, à la communauté académique, aux administrations publiques, aux ONG et au secteur privé.</p>
-      </div>
-      <div class="about-fullstack">
-        <h3 style="margin-bottom: 1rem; font-size: 1.2rem;">Full Stack: From Insight to Impact</h3>
-        <p>Là où d'autres hubs s'arrêtent à la recherche, FuSo fait tout le chemin avec ses partenaires : de la première idée à la co-création, en passant par l'évaluation des risques, la mise en œuvre et l'évaluation sur le terrain.</p>
-      </div>
-      <div class="toolbox process-flow">
-        <span class="chain-label">Insight</span>
-        <span class="flow-arrow flow-arrow-endpoint" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="block-group">
-          <span class="block-item">Analyse des politiques</span>
-          <span class="block-item">Évaluation des risques</span>
-        </span>
-        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="block-group">
-          <span class="block-item">Co-création</span>
-          <span class="block-item">Mise en œuvre</span>
-        </span>
-        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="block-group">
-          <span class="block-item">Étude d'impact</span>
-          <span class="block-item">Évaluation centrée utilisateur</span>
-        </span>
-        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="block-group">
-          <span class="block-item">Réponse politique</span>
-          <span class="block-item">Déploiement</span>
-        </span>
-        <span class="flow-arrow flow-arrow-endpoint" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-        <span class="chain-label">Impact</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- GET CONCRETE -->
-<section id="concrete">
-  <div class="container">
-    <div class="grid">
-      <div class="concrete-label">
-        <p class="section-label">Projets</p>
-      </div>
-      <div class="concrete-header">
-        <h2>Soyons <span class="accent-text">concrets.</span> Qu'est-ce que cela signifie&nbsp;?</h2>
-      </div>
-      <div class="projects-container">
-        <div class="projects-list" id="projectsList"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- EVENTS -->
 <section id="events">
   <div class="container">
@@ -241,6 +179,14 @@
         <h2>Agenda Fu<span class="accent-text">So</span></h2>
       </div>
       <div class="events-body">
+        <div class="event-box recent">
+          <p class="event-box-heading">Récemment chez FuSo</p>
+          <div class="reel-wrap">
+            <button type="button" class="reel-arrow reel-arrow--prev" data-dir="-1" aria-label="Précédent"><i class="ph-bold ph-arrow-left" aria-hidden="true"></i></button>
+            <div class="reel" id="recentReel" tabindex="0" aria-label="Événements et conférences récents"></div>
+            <button type="button" class="reel-arrow reel-arrow--next" data-dir="1" aria-label="Suivant"><i class="ph-bold ph-arrow-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
         <div class="events-columns">
           <div class="event-box">
             <p class="event-box-heading">Événements à venir</p>
@@ -597,6 +543,70 @@
   </div>
 </section>
 
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="grid">
+      <div class="about-label">
+        <p class="section-label">À propos</p>
+      </div>
+      <div class="about-headline">
+        <h2>Répondre aux défis pressants de la technologie suppose de <span class="accent-text">faire fusionner les disciplines.</span></h2>
+      </div>
+      <div class="about-body">
+        <p>FuSo est à la fois un hub et un point de contact. Nous examinons les opportunités et les risques des nouvelles technologies de bout en bout, en nous appuyant sur les connaissances scientifiques les plus récentes.</p>
+        <p>Implantés à l'Université de Saint-Gall, nous réunissons les expertises de la <a href="https://scs.unisg.ch" target="_blank" rel="noopener">School of Computer Science</a> et de la <a href="https://www.unisg.ch/de/universitaet/schools/law/" target="_blank" rel="noopener">Law School</a> pour livrer des solutions full-stack, ancrées dans la recherche, à la communauté académique, aux administrations publiques, aux ONG et au secteur privé.</p>
+      </div>
+      <div class="about-fullstack">
+        <h3 style="margin-bottom: 1rem; font-size: 1.2rem;">Full Stack: From Insight to Impact</h3>
+        <p>Là où d'autres hubs s'arrêtent à la recherche, FuSo fait tout le chemin avec ses partenaires : de la première idée à la co-création, en passant par l'évaluation des risques, la mise en œuvre et l'évaluation sur le terrain.</p>
+      </div>
+      <div class="toolbox process-flow">
+        <span class="chain-label">Insight</span>
+        <span class="flow-arrow flow-arrow-endpoint" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="block-group">
+          <span class="block-item">Analyse des politiques</span>
+          <span class="block-item">Évaluation des risques</span>
+        </span>
+        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="block-group">
+          <span class="block-item">Co-création</span>
+          <span class="block-item">Mise en œuvre</span>
+        </span>
+        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="block-group">
+          <span class="block-item">Étude d'impact</span>
+          <span class="block-item">Évaluation centrée utilisateur</span>
+        </span>
+        <span class="flow-arrow" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="block-group">
+          <span class="block-item">Réponse politique</span>
+          <span class="block-item">Déploiement</span>
+        </span>
+        <span class="flow-arrow flow-arrow-endpoint" aria-hidden="true"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+        <span class="chain-label">Impact</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GET CONCRETE -->
+<section id="concrete">
+  <div class="container">
+    <div class="grid">
+      <div class="concrete-label">
+        <p class="section-label">Projets</p>
+      </div>
+      <div class="concrete-header">
+        <h2>Soyons <span class="accent-text">concrets.</span> Qu'est-ce que cela signifie&nbsp;?</h2>
+      </div>
+      <div class="projects-container">
+        <div class="projects-list" id="projectsList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- FOCUS AREAS -->
 <section id="focus">
   <div class="container">
@@ -849,6 +859,7 @@
 </footer>
 
 <script src="assets/team.js"></script>
+<script src="assets/recent.js?v=2026-12-18e"></script>
 <script>
   renderTeam('fr');
 

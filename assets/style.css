@@ -2016,3 +2016,78 @@ footer .container {
 [data-theme="dark"] .funder-tile:has(.funder-logo--chips-ju) { background: #000; }
 /* Interreg has no public negative: show its own white field with a margin. */
 [data-theme="dark"] .funder-logo--interreg { background: #fff; padding: 8px; box-sizing: content-box; }
+
+/* ─── RECENT EVENTS REEL ─── */
+/* "Recently at FuSo": a horizontal strip of past events and talks above the
+   events columns, rendered by assets/recent.js. No visible scrollbar; arrows
+   on both sides and a 10 s auto-advance do the moving. */
+.recent { margin-bottom: 1.5rem; }
+.reel-wrap { position: relative; }
+.reel-arrow {
+  position: absolute; top: 40%; transform: translateY(-50%); z-index: 1;
+  width: 2.75rem; height: 2.75rem; border: none; background: var(--black); color: var(--white);
+  cursor: pointer; font-size: 1.1rem; transition: background 0.15s, opacity 0.15s;
+}
+.reel-arrow--prev { left: -1.375rem; }
+.reel-arrow--next { right: -1.375rem; }
+.reel-arrow:hover, .reel-arrow:focus-visible { background: var(--accent); color: #fff; }
+.reel-arrow:disabled { opacity: 0; pointer-events: none; }
+.reel { display: flex; gap: 2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.reel::-webkit-scrollbar { display: none; }
+.reel-month { display: flex; flex-direction: column; gap: 0.75rem; flex: none; }
+.reel-month-label {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--mid); border-bottom: 1px solid var(--divider); padding-bottom: 0.4rem;
+}
+.reel-cards { display: flex; gap: 1rem; }
+.rcard { flex: none; width: 18rem; scroll-snap-align: start; display: flex; flex-direction: column; }
+.rcard--talk { width: 9rem; }
+.rcard-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--gray); display: block; }
+.rcard--talk .rcard-img { aspect-ratio: 1 / 1; }
+.rcard-date { margin-top: 0.6rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-text); }
+.rcard-tag { display: inline-block; margin-left: 0.4rem; padding: 0 0.35rem; background: var(--black); color: var(--white); font-size: 0.6rem; }
+.rcard-title { margin: 0.25rem 0 0; font-weight: 600; font-size: 0.95rem; line-height: 1.3; color: var(--black); }
+.rcard--talk .rcard-title { font-size: 0.8rem; }
+.rcard-sub { margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--text-quiet); }
+.rcard-links { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.75rem; }
+.rcard-links a { color: var(--mid); text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; }
+.rcard-links a:hover { color: var(--accent); }
+.rcard-credit { margin: 0.3rem 0 0; font-size: 0.65rem; color: var(--mid); }
+.rcard-credit a { color: inherit; }
+@media (max-width: 768px) {
+  .rcard { width: 15rem; }
+  .reel-arrow--prev { left: -0.75rem; }
+  .reel-arrow--next { right: -0.75rem; }
+}
+
+/* ─── HOLIDAY COOKIE LOGO (until 4 Jan 2027) ─── */
+/* assets/holiday.js swaps the hero logo for a FuSo cookie; each click takes a
+   bite (masks set inline by the script) until it is gone, then the next
+   click bakes a fresh one. Delete this block together with holiday.js. */
+.hero-logo--cookie img { border-radius: 50%; cursor: pointer; transition: transform 0.25s, opacity 0.4s; }
+.hero-logo--cookie img:hover { transform: rotate(-6deg); }
+.hero-logo--cookie img:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.hero-logo--cookie img { -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* Eaten: the cookie fades out (it stays clickable to bake a fresh one) and
+   a few crumbs remain where it lay. */
+.hero-logo--cookie.cookie-gone img { opacity: 0; }
+.hero-logo--cookie.cookie-gone::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 38% 78%, #d6a565 1.6%, transparent 2%),
+    radial-gradient(circle at 47% 82%, #c99555 1.1%, transparent 1.5%),
+    radial-gradient(circle at 55% 76%, #e0b77a 1.8%, transparent 2.2%),
+    radial-gradient(circle at 61% 84%, #d6a565 1%, transparent 1.4%),
+    radial-gradient(circle at 44% 74%, #e5546f 0.8%, transparent 1.1%),
+    radial-gradient(circle at 58% 80%, #8ec5e8 0.8%, transparent 1.1%),
+    radial-gradient(circle at 51% 86%, #f2d16b 0.8%, transparent 1.1%);
+}
+/* Sits in the band below the logo; hidden while the song picker uses it. */
+.holiday-caption {
+  position: absolute; top: calc(100% + 0.75rem); left: 0; right: 0;
+  margin: 0; text-align: center; font-size: 0.75rem; color: var(--text-quiet);
+}
+.hero-logo:has(.song-menu:not([hidden])) .holiday-caption { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo--cookie img { transition: none; }
+}
