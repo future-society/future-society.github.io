@@ -122,7 +122,7 @@
     groups[groups.length - 1].items.push(e);
   });
   reel.innerHTML = groups.map(g =>
-    `<div class="reel-month"><p class="reel-month-label">${esc(g.m)}</p><div class="reel-cards">${g.items.map(card).join('')}</div></div>`).join('');
+    `<div class="reel-month"><p class="reel-month-label"><span>${esc(g.m)}</span></p><div class="reel-cards">${g.items.map(card).join('')}</div></div>`).join('');
 
   // Arrows step one card at a time; past the last card, wrap to the first.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -131,7 +131,8 @@
   const prev = wrap.querySelector('.reel-arrow--prev');
   function step(dir) {
     const x = reel.scrollLeft, base = reel.getBoundingClientRect().left;
-    const pos = cards.map(c => c.getBoundingClientRect().left - base + x);
+    const pad = parseFloat(getComputedStyle(reel).scrollPaddingLeft) || 0;
+    const pos = cards.map(c => c.getBoundingClientRect().left - base + x - pad);
     const atEnd = x + reel.clientWidth >= reel.scrollWidth - 2;
     let target;
     if (dir > 0) target = atEnd ? 0 : (pos.find(p => p > x + 2) ?? 0);

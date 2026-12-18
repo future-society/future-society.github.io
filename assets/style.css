@@ -2021,43 +2021,70 @@ footer .container {
 /* "Recently at FuSo": a horizontal strip of past events and talks above the
    events columns, rendered by assets/recent.js. No visible scrollbar; arrows
    on both sides and a 10 s auto-advance do the moving. */
-.recent { margin-bottom: 1.5rem; }
-.reel-wrap { position: relative; }
-.reel-arrow {
-  position: absolute; top: 40%; transform: translateY(-50%); z-index: 1;
-  width: 2.75rem; height: 2.75rem; border: none; background: var(--black); color: var(--white);
-  cursor: pointer; font-size: 1.1rem; transition: background 0.15s, opacity 0.15s;
+/* The panel itself is a plain .event-box like the ones below it; inside, the
+   styling follows the .insights box of /dma-profiling/: a header row over a
+   thin divider, small uppercase green labels, pale-green pills. */
+.recent {
+  --side: clamp(16px, 1.8vw, 25px);
+  --wash: #f2f9f4; --pale: #dbefe1; --ink-green: var(--accent);
+  margin-bottom: 1.5rem; padding: 0; overflow: hidden;
 }
-.reel-arrow--prev { left: -1.375rem; }
-.reel-arrow--next { right: -1.375rem; }
-.reel-arrow:hover, .reel-arrow:focus-visible { background: var(--accent); color: #fff; }
-.reel-arrow:disabled { opacity: 0; pointer-events: none; }
-.reel { display: flex; gap: 2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+[data-theme="dark"] .recent { --wash: #13271b; --pale: #213e2b; --ink-green: #4fd987; }
+.recent .event-box-heading {
+  margin: 0; padding: 1.2rem var(--side); font-size: 1.08rem;
+  border-bottom: 1px solid var(--divider);
+}
+/* Prev/next get their own columns left and right of the reel, so they never
+   cover a card. */
+.reel-wrap {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: 1rem; padding: 0 var(--side);
+}
+.reel-arrow {
+  width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  border: 1.5px solid var(--ink-green); background: transparent; color: var(--ink-green);
+  font-size: 1rem; cursor: pointer; display: grid; place-items: center;
+  transition: background 0.15s, color 0.15s, opacity 0.15s;
+}
+.reel-arrow:hover, .reel-arrow:focus-visible, .reel-arrow:active {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.reel-arrow:disabled { opacity: 0.25; cursor: default; background: transparent; border-color: var(--ink-green); color: var(--ink-green); }
+.reel {
+  display: flex; gap: 2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 1.25rem 0 1.4rem;
+}
 .reel::-webkit-scrollbar { display: none; }
 .reel-month { display: flex; flex-direction: column; gap: 0.75rem; flex: none; }
 .reel-month-label {
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--mid); border-bottom: 1px solid var(--divider); padding-bottom: 0.4rem;
+  margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.105em; line-height: 1.25;
+  text-transform: uppercase; color: var(--ink-green);
+  border-bottom: 1px solid var(--divider); padding-bottom: 0.4rem;
 }
+/* The month name stays at the left edge while its cards scroll past and is
+   pushed out by the next month's label. */
+.reel-month-label span { display: inline-block; position: sticky; left: 0; }
 .reel-cards { display: flex; gap: 1rem; }
 .rcard { flex: none; width: 18rem; scroll-snap-align: start; display: flex; flex-direction: column; }
-.rcard--talk { width: 9rem; }
-.rcard-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--gray); display: block; }
+.rcard--talk { align-self: flex-start; width: 9rem; background: var(--gray); padding: 0.6rem 0.6rem 0.75rem; border-radius: 10px; }
+.rcard--talk .rcard-img { border-radius: 6px; }
+.rcard-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--wash); display: block; border-radius: 10px; }
 .rcard--talk .rcard-img { aspect-ratio: 1 / 1; }
-.rcard-date { margin-top: 0.6rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-text); }
-.rcard-tag { display: inline-block; margin-left: 0.4rem; padding: 0 0.35rem; background: var(--black); color: var(--white); font-size: 0.6rem; }
-.rcard-title { margin: 0.25rem 0 0; font-weight: 600; font-size: 0.95rem; line-height: 1.3; color: var(--black); }
+.rcard-date { margin-top: 0.65rem; display: flex; align-items: center; gap: 0.4rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-quiet); }
+.rcard-tag { padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--pale); color: var(--ink-green); font-size: 0.6rem; letter-spacing: 0.08em; }
+.rcard-title { margin: 0.25rem 0 0; font-weight: 700; font-size: 0.95rem; line-height: 1.3; letter-spacing: -0.015em; color: var(--black); }
 .rcard--talk .rcard-title { font-size: 0.8rem; }
 .rcard-sub { margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--text-quiet); }
-.rcard-links { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.75rem; }
-.rcard-links a { color: var(--mid); text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; }
-.rcard-links a:hover { color: var(--accent); }
+.rcard-links { margin-top: 0.45rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.75rem; }
+.rcard-links a { color: var(--text-quiet); text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; }
+.rcard-links a i { color: var(--ink-green); }
+.rcard-links a:hover { color: var(--ink-green); }
 .rcard-credit { margin: 0.3rem 0 0; font-size: 0.65rem; color: var(--mid); }
 .rcard-credit a { color: inherit; }
 @media (max-width: 768px) {
   .rcard { width: 15rem; }
-  .reel-arrow--prev { left: -0.75rem; }
-  .reel-arrow--next { right: -0.75rem; }
+  .reel-wrap { gap: 0.5rem; padding: 0 0.6rem; }
+  .reel-arrow { width: 2rem; height: 2rem; font-size: 0.95rem; }
 }
 
 /* ─── HOLIDAY COOKIE LOGO (until 4 Jan 2027) ─── */
