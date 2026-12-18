@@ -2027,11 +2027,22 @@ footer .container {
 .recent {
   --side: clamp(16px, 1.8vw, 25px);
   --wash: #f2f9f4; --pale: #dbefe1; --ink-green: var(--accent);
-  margin-bottom: 1.5rem; padding: 0; overflow: hidden;
+  margin-bottom: 1.5rem; padding: 0; overflow: hidden; position: relative;
+}
+/* Play/pause for the auto-advance, added by assets/recent.js. */
+.reel-toggle {
+  position: absolute; top: 0.85rem; right: var(--side);
+  width: 2rem; height: 2rem; border-radius: 50%;
+  border: 1px solid var(--divider); background: transparent; color: var(--mid);
+  font-size: 0.9rem; cursor: pointer; display: grid; place-items: center;
+  transition: background 0.15s, color 0.15s;
+}
+.reel-toggle:hover, .reel-toggle:focus-visible, .reel-toggle:active {
+  background: var(--gray); color: var(--text-quiet);
 }
 [data-theme="dark"] .recent { --wash: #13271b; --pale: #213e2b; --ink-green: #4fd987; }
 .recent .event-box-heading {
-  margin: 0; padding: 1.2rem var(--side); font-size: 1.08rem;
+  margin: 0; padding: 1.2rem calc(var(--side) + 2.75rem) 1.2rem var(--side); font-size: 1.08rem;
   border-bottom: 1px solid var(--divider);
 }
 /* Prev/next get their own columns left and right of the reel, so they never

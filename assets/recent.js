@@ -89,9 +89,9 @@
   ];
 
   const LABELS = {
-    en: { slides: 'Slides', video: 'Video', website: 'Website', speaker: 'Speaker', proposal: 'Proposal', project: 'Project', summit: 'Summit', talk: 'Talk', photo: 'Photo' },
-    de: { slides: 'Folien', video: 'Video', website: 'Website', speaker: 'Person', proposal: 'Vorschlag', project: 'Projekt', summit: 'Summit', talk: 'Vortrag', photo: 'Foto' },
-    fr: { slides: 'Diapositives', video: 'Vidéo', website: 'Site web', speaker: 'Intervenant·e', proposal: 'Proposition', project: 'Projet', summit: 'Sommet', talk: 'Conférence', photo: 'Photo' },
+    en: { slides: 'Slides', video: 'Video', website: 'Website', speaker: 'Speaker', proposal: 'Proposal', project: 'Project', summit: 'Summit', talk: 'Talk', photo: 'Photo', pause: 'Pause slideshow', play: 'Play slideshow' },
+    de: { slides: 'Folien', video: 'Video', website: 'Website', speaker: 'Person', proposal: 'Vorschlag', project: 'Projekt', summit: 'Summit', talk: 'Vortrag', photo: 'Foto', pause: 'Diashow anhalten', play: 'Diashow abspielen' },
+    fr: { slides: 'Diapositives', video: 'Vidéo', website: 'Site web', speaker: 'Intervenant·e', proposal: 'Proposition', project: 'Projet', summit: 'Sommet', talk: 'Conférence', photo: 'Photo', pause: 'Mettre le diaporama en pause', play: 'Lancer le diaporama' },
   };
   const lang = LABELS[document.documentElement.lang] ? document.documentElement.lang : 'en';
   const L = LABELS[lang];
@@ -164,9 +164,21 @@
 
   // Auto-advance every 10 s (instant jumps for reduced motion). Pauses while
   // hovered or while keyboard focus is inside; focus left on an arrow by a
-  // mouse click does not pause it.
-  let timer, paused = false;
-  function restart() { clearInterval(timer); timer = setInterval(() => { if (!paused) step(1); }, 10000); }
+  // mouse click does not pause it. The play/pause button in the top right
+  // corner stops it until pressed again.
+  let timer, paused = false, stopped = false;
+  function restart() { clearInterval(timer); timer = setInterval(() => { if (!paused && !stopped) step(1); }, 10000); }
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'reel-toggle';
+  function showToggle() {
+    toggle.setAttribute('aria-label', stopped ? L.play : L.pause);
+    toggle.title = stopped ? L.play : L.pause;
+    toggle.innerHTML = `<i class="ph-bold ${stopped ? 'ph-play' : 'ph-pause'}" aria-hidden="true"></i>`;
+  }
+  toggle.addEventListener('click', () => { stopped = !stopped; showToggle(); restart(); });
+  showToggle();
+  reel.closest('.recent').appendChild(toggle);
   wrap.addEventListener('mouseenter', () => { paused = true; });
   wrap.addEventListener('mouseleave', () => { paused = false; });
   wrap.addEventListener('focusin', e => { paused = e.target.matches(':focus-visible'); });
