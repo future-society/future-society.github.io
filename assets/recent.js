@@ -58,7 +58,7 @@
       links: [['speaker', 'https://www.bruno-br.com/', 'ph-user']] },
     { type: 'event', date: '2026-10-12', title: 'International Workshop on Reality Mediation',
       sub: { en: 'Co-located with UbiComp/ISWC 2026', de: 'Im Rahmen der UbiComp/ISWC 2026', fr: 'Dans le cadre de UbiComp/ISWC 2026' },
-      img: 'https://reality-mediation.github.io/2026/figures/profile_takuro_yonezawa_2.JPG',
+      img: 'https://reality-mediation.github.io/2026/figures/chuttersnap-tStoxme92is-unsplash_2.jpg',
       links: [['website', 'https://reality-mediation.github.io/2026/', 'ph-arrow-up-right']] },
     { type: 'event', date: '2026-10-01', title: 'AI+Social Media Track', sub: 'AI+X Summit',
       img: X + 'ai-x-panel.jpg',
