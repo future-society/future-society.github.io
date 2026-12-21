@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>A FuSo Logo Hologram</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/fuso-logo.svg">
+  <link rel="stylesheet" href="../cookie/style.css?v=9">
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <!-- The logo, once under each side of the pyramid (placed by hologram.js, drawn by ../cookie/cookie.js) -->
+  <div id="views" aria-hidden="true" hidden>
+    <canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas>
+  </div>
+
+  <!-- First page: how it works. The hologram only appears after the button press. -->
+  <main id="start" class="panel">
+    <div class="panel-inner">
+      <header class="brand">
+        <a class="logo" href="https://futuresociety.ch" aria-label="Future Society Hub (FuSo)">
+          <img src="../assets/fuso-logo-white-large.svg" alt="" width="96" height="96">
+        </a>
+        <p class="greeting">FuSo wishes you happy holidays</p>
+      </header>
+      <h1 id="title">Your own spinning FuSo logo</h1>
+      <p class="intro">A small foil pyramid turns this phone into a hologram projector, with the FuSo logo spinning inside it.</p>
+
+      <ol class="steps">
+        <li>
+          <h2>Build the pyramid</h2>
+          <p>Take the clear foil. Fold along the three lines between the sides, all in the same direction, and push the small tongue through the slit.</p>
+          <svg class="art" viewBox="0 0 300 112" role="img" aria-label="The flat foil piece folds into an upside-down pyramid">
+            <g transform="translate(14 8)">
+              <path d="M83.3,94.3 L100,35.4 L50,0 L0,35.4 L16.7,94.3 L25.6,83.2 L28.8,85.8 L27.3,87.6 L28.9,88.9 L34.2,88 L41.9,78.4 L41.7,73 L40.1,71.7 L38.7,73.5 L35.5,70.9 L44.4,59.9 L41.7,50.1 L50,44.2 L58.3,50.1 L55.6,59.9 Z"/>
+              <path d="M67.3,68 L77.9,81.1"/>
+              <path class="dash" d="M58.3,50.1 L100,35.4 M50,44.2 L50,0 M41.7,50.1 L0,35.4 M35.5,70.9 L25.6,83.2"/>
+            </g>
+            <path class="arrow" d="M134 56 H166 M158 49 L166 56 L158 63"/>
+            <g transform="translate(232 0)">
+              <path d="M-56 22 L0 8 L56 22 L0 38 Z"/>
+              <path d="M-56 22 L-8 96 M0 38 L0 102 M56 22 L8 96"/>
+              <path d="M-8 96 L0 102 L8 96"/>
+              <path class="dash" d="M0 8 L0 92 M-8 96 L0 92 L8 96"/>
+            </g>
+          </svg>
+        </li>
+        <li>
+          <h2>Get ready</h2>
+          <p>Turn the screen brightness all the way up, and dim the lights. The brighter the screen and the darker the room, the better the hologram looks.</p>
+          <svg class="art small ready" viewBox="0 0 260 64" role="img" aria-label="The brightness slider moves all the way up, then a wall light switch turns the room light off">
+            <!-- brightness: a sun whose rays grow while the slider moves to full -->
+            <g transform="translate(20 32)">
+              <circle r="6.5"/>
+              <g class="rays">
+                <path d="M0 -10.5 V-15 M0 10.5 V15 M-10.5 0 H-15 M10.5 0 H15 M-7.4 -7.4 L-10.6 -10.6 M7.4 7.4 L10.6 10.6 M-7.4 7.4 L-10.6 10.6 M7.4 -7.4 L10.6 -10.6"/>
+              </g>
+            </g>
+            <path class="track" d="M46 32 H140"/>
+            <path class="level" d="M46 32 H140"/>
+            <circle class="thumb" cx="140" cy="32" r="7.5"/>
+            <!-- lights off: a wall rocker switch flips down and the lamp next to it goes dark -->
+            <rect class="plate" x="168" y="8" width="44" height="48" rx="6"/>
+            <rect x="180" y="16" width="20" height="32" rx="3"/>
+            <rect class="paddle" x="183" y="19" width="14" height="13" rx="2"/>
+            <g transform="translate(240 28)">
+              <path class="bulb" d="M-5 9 C-5 5 -8.5 3 -8.5 -2 A8.5 8.5 0 0 1 8.5 -2 C8.5 3 5 5 5 9 Z"/>
+              <path d="M-4 12.5 H4 M-2.5 16 H2.5"/>
+              <path class="lamp-rays" d="M0 -15 V-19 M-11 -11 L-14 -14 M11 -11 L14 -14 M-14 -1 H-18 M14 -1 H18"/>
+            </g>
+          </svg>
+        </li>
+        <li>
+          <h2>Start and place</h2>
+          <p>Tap <b>Show hologram</b> below and lay the phone flat on a table. Stand the pyramid on the cross that appears in the middle, small opening down.</p>
+          <svg class="art" viewBox="0 0 300 150" role="img" aria-label="Phone lying flat, seen from above, with the pyramid centered on the cross">
+            <rect x="100" y="4" width="100" height="142" rx="14"/>
+            <path class="cross" d="M144 75 H156 M150 69 V81"/>
+            <path class="faint" d="M108 33 H192 V117 H108 Z M143 68 H157 V82 H143 Z M108 33 L143 68 M192 33 L157 68 M108 117 L143 82 M192 117 L157 82"/>
+          </svg>
+        </li>
+        <li>
+          <h2>Watch</h2>
+          <p>Bring your eyes down to table height and look through one side of the pyramid.</p>
+          <svg class="art watch" viewBox="0 0 300 118" role="img" aria-label="Seen from the side: an eye at table height looks into the pyramid, where the picture floats">
+            <path class="faint" d="M4 110 H296"/>
+            <rect x="60" y="98" width="180" height="8" rx="3"/>
+            <path d="M136 98 L66 28 H234 L164 98 Z"/>
+            <g class="glow" transform="translate(150 62)">
+              <ellipse rx="7" ry="14"/>
+            </g>
+            <g transform="translate(24 64)">
+              <g class="eye">
+                <path d="M-18 0 Q0 -17 18 0 Q0 17 -18 0 Z"/>
+                <g class="pupil">
+                  <circle r="7"/>
+                  <circle r="3.5" class="fill"/>
+                </g>
+              </g>
+            </g>
+            <path class="dash sight" d="M48 64 H110"/>
+          </svg>
+        </li>
+      </ol>
+
+      <button id="start-btn" class="primary" type="button">Show hologram</button>
+      <div class="options">
+        <button id="adjust-btn" class="link" type="button">Hologram the wrong size?</button>
+      </div>
+      <footer class="site-footer">
+        <a href="https://futuresociety.ch">futuresociety.ch</a>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Shown for a few seconds after start -->
+  <p id="hint" class="hint" hidden>Center the small opening of the pyramid on the cross</p>
+  <button id="exit-btn" class="exit" type="button" aria-label="Back" hidden>&#x2715;</button>
+
+  <!-- Size adjustment -->
+  <div id="adjust" class="adjust" hidden>
+    <p>The outer square should be as wide as the big opening of the pyramid (6&nbsp;cm).</p>
+    <div class="adjust-row">
+      <button id="minus" type="button" aria-label="Smaller">&minus;</button>
+      <output id="scale-out">100%</output>
+      <button id="plus" type="button" aria-label="Larger">+</button>
+      <button id="adjust-done" class="primary small" type="button">Done</button>
+    </div>
+  </div>
+
+  <script>
+    window.SPIN = {
+      face: '../assets/fuso-logo-white-large.svg', bothSides: true, thick: 8,
+      edge: '#2fa85a', edgeDark: '#00802f',
+      sprinkles: ['#ffffff', '#7fe0a0', '#00c853', '#b9f6ca'],
+    };
+  </script>
+  <script src="../cookie/cookie.js?v=2"></script>
+  <script src="../cookie/hologram.js?v=2"></script>
+</body>
+</html>

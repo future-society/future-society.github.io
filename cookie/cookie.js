@@ -14,18 +14,27 @@
 (() => {
   'use strict';
 
+  // A page can set window.SPIN before this script to spin something else (see /logo/).
+  const cfg = Object.assign({
+    face: 'cookie.webp',       // picture of the top face
+    bothSides: false,          // true: the back shows the picture too; false: plain underside
+    thick: 16,                 // thickness, picture px
+    edge: '#e2b06c', edgeDark: '#a8743a', underside: '#d39a55',
+    sprinkles: ['#ff6f91', '#ffffff', '#9ad7ff', '#ffe27a', '#ff4d4d', '#c8a2ff'],
+  }, window.SPIN || {});
+
   const W = 640, H = 360;
   const TURN = 7;                       // seconds per full spin
-  const CX = 320, CY = 206, R = 118;    // cookie centre and radius on the picture
-  const THICK = 16;                     // cookie thickness, picture px
+  const CX = 320, CY = 206, R = 118;    // centre and radius on the picture
+  const THICK = cfg.thick;
   const BOB = 5;                        // gentle float up and down
 
-  const DOUGH = '#e2b06c', DOUGH_DARK = '#a8743a', UNDERSIDE = '#d39a55';
-  const SPRINKLES = ['#ff6f91', '#ffffff', '#9ad7ff', '#ffe27a', '#ff4d4d', '#c8a2ff'];
+  const DOUGH = cfg.edge, DOUGH_DARK = cfg.edgeDark, UNDERSIDE = cfg.underside;
+  const SPRINKLES = cfg.sprinkles;
   const GREETING = 'Happy holidays from FuSo';
 
   const face = new Image();
-  face.src = 'cookie.webp';
+  face.src = cfg.face;
 
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -97,9 +106,10 @@
     ctx.save();
     ellipse(ctx, nearX, cy, rx);
     ctx.clip();
-    if (c >= 0 && face.complete && face.naturalWidth) {
+    if ((c >= 0 || cfg.bothSides) && face.complete && face.naturalWidth) {
       ctx.translate(nearX, cy);
-      ctx.scale(c, 1);
+      // The back of a two-sided disc shows its own picture the right way round.
+      ctx.scale(cfg.bothSides ? Math.abs(c) : c, 1);
       ctx.drawImage(face, -R, -R, 2 * R, 2 * R);
     } else {
       const under = ctx.createRadialGradient(nearX, cy, R * 0.2, nearX, cy, R);

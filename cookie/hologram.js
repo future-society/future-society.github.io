@@ -39,8 +39,8 @@
   const scaleOut = $('scale-out');
 
   if (recipient) {
-    $('title').textContent = recipient + ', here is your own spinning FuSo cookie';
-    document.title = 'A Holiday Cookie Hologram For ' + recipient;
+    $('title').textContent = recipient + ', here is ' + $('title').textContent.replace(/^Your/, 'your');
+    document.title += ' For ' + recipient;
   }
 
   // ---------- Size calibration (kept between visits) ----------
