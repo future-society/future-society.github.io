@@ -144,8 +144,9 @@ Our work is supported by the following funding agencies and programmes:
 
 ### FuSo Talks (Brown Bag Talks and featured project talks, 12:15–13:15, St.Gallen)
 
-- January 19, 2027 — TBA — Simona Bonardi, Brown Bag Talk
+- January 19, 2027 — "Human Fracking and AI Literacy" — Simona Bonardi, Brown Bag Talk
 - February 16, 2027 — "Regulation of AI" — Martin Ebers, Brown Bag Talk
+- March 2, 2027 — "Nanopublications: Small Signed Units of Knowledge for Humans and AI" — Tobias Kuhn (Nanopublication Association), Brown Bag Talk
 
 Upcoming talks are also streamed live on Zoom: https://unisg.zoom.us/j/68598294892
 
